@@ -1,0 +1,22 @@
+// Render the written status inside each badge, including in high-contrast modes.
+.sm-badge {
+  display: inline-flex;
+  align-items: center;
+  max-inline-size: 100%;
+  padding: var(--sm-space-1) var(--sm-space-3);
+  border: var(--sm-border-width) solid currentColor;
+  border-radius: var(--sm-radius-pill);
+  background-color: var(--sm-surface);
+  color: var(--sm-text-secondary);
+  font-size: var(--sm-type-small);
+  font-weight: var(--sm-weight-label);
+  line-height: var(--sm-leading-control);
+  overflow-wrap: anywhere;
+}
+
+@each $status in success, warning, error, info {
+  .sm-badge--#{$status} {
+    color: var(--sm-#{$status});
+    background-color: var(--sm-#{$status}-surface);
+  }
+}

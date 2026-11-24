@@ -1,0 +1,116 @@
+// Media queries require compile-time values. Expose the same breakpoints to consumers.
+$tablet: 48rem;
+$desktop: 64rem;
+
+:root {
+  --sm-forest: #073f2c;
+  --sm-dark-forest: #132d24;
+  --sm-emerald: #159447;
+  --sm-lime: #c9ec74;
+  --sm-cream: #faf8f1;
+  --sm-sage: #e8f3e7;
+  --sm-white: #ffffff;
+  --sm-muted: #718078;
+  --sm-border: #dfe7df;
+
+  --sm-canvas: var(--sm-cream);
+  --sm-surface: var(--sm-white);
+  --sm-nav: var(--sm-forest);
+  --sm-on-nav: var(--sm-white);
+  --sm-nav-current: var(--sm-lime);
+  --sm-text: var(--sm-dark-forest);
+  --sm-text-secondary: #516159;
+  --sm-control-border: #637469;
+  --sm-action: var(--sm-forest);
+  --sm-action-hover: #0c5038;
+  --sm-action-active: var(--sm-dark-forest);
+  --sm-action-on: var(--sm-white);
+  --sm-secondary: var(--sm-sage);
+  --sm-secondary-hover: #daebd7;
+  --sm-secondary-active: #c8dfc6;
+
+  --sm-success: #176338;
+  --sm-success-surface: var(--sm-sage);
+  --sm-warning: #785000;
+  --sm-warning-surface: #fff2d2;
+  --sm-error: #9c302e;
+  --sm-error-surface: #fff0ed;
+  --sm-error-hover: #812725;
+  --sm-error-active: #691e1d;
+  --sm-info: #225a80;
+  --sm-info-surface: #edf5fb;
+  --sm-disabled-text: #536058;
+  --sm-disabled-surface: #e8ece8;
+  --sm-disabled-border: var(--sm-control-border);
+  --sm-focus: #075a95;
+  --sm-focus-gap: var(--sm-white);
+  --sm-focus-width: 2px;
+
+  --sm-font: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --sm-type-small: 0.875rem;
+  --sm-type-body: 1rem;
+  --sm-type-h6: 1rem;
+  --sm-type-h5: 1.125rem;
+  --sm-type-h4: 1.25rem;
+  --sm-type-h3: 1.5rem;
+  --sm-type-h2: clamp(1.625rem, 1.4rem + 1vw, 2rem);
+  --sm-type-h1: clamp(2rem, 1.5rem + 2vw, 3rem);
+  --sm-weight-body: 400;
+  --sm-weight-label: 600;
+  --sm-weight-heading: 700;
+  --sm-leading-body: 1.6;
+  --sm-leading-heading: 1.25;
+  --sm-leading-control: 1.5;
+  --sm-tracking-heading: -0.025em;
+
+  --sm-space-1: 0.25rem;
+  --sm-space-2: 0.5rem;
+  --sm-space-3: 0.75rem;
+  --sm-space-4: 1rem;
+  --sm-space-5: 1.25rem;
+  --sm-space-6: 1.5rem;
+  --sm-space-8: 2rem;
+  --sm-space-10: 2.5rem;
+  --sm-space-12: 3rem;
+  --sm-radius-control: 0.5rem;
+  --sm-radius-panel: 1rem;
+  --sm-radius-pill: 999rem;
+  --sm-border-width: 1px;
+  --sm-shadow-card: 0 1px 3px rgb(19 45 36 / 8%);
+  --sm-shadow-raised: 0 4px 16px rgb(19 45 36 / 10%);
+
+  --sm-breakpoint-tablet: #{$tablet};
+  --sm-breakpoint-desktop: #{$desktop};
+  --sm-page-width: 80rem;
+  --sm-page-gutter: var(--sm-space-4);
+  --sm-sidebar-width: 16rem;
+  --sm-header-height: 4rem;
+  --sm-target: 2.75rem;
+  --sm-icon-size: 1.25rem;
+  --sm-table-min-width: 36rem;
+  --sm-layer-base: 0;
+  --sm-layer-header: 10;
+  --sm-layer-menu: 20;
+  --sm-layer-dialog: 30;
+  --sm-layer-toast: 40;
+  --sm-motion-fast: 120ms;
+  --sm-ease: ease-out;
+}
+
+@media (min-width: $tablet) {
+  :root {
+    --sm-page-gutter: var(--sm-space-6);
+  }
+}
+
+@media (min-width: $desktop) {
+  :root {
+    --sm-page-gutter: var(--sm-space-8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --sm-motion-fast: 0s;
+  }
+}

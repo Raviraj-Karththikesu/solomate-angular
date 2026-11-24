@@ -1,0 +1,23 @@
+dialog:not([open]) {
+  display: none;
+}
+
+dialog {
+  box-sizing: border-box;
+  inline-size: min(30rem, calc(100% - var(--sm-space-8)));
+  max-block-size: calc(100dvh - var(--sm-space-8));
+  overflow: auto;
+  box-shadow: var(--sm-shadow-raised);
+  font-family: var(--sm-font);
+}
+
+dialog::backdrop {
+  background: color-mix(in srgb, var(--sm-dark-forest) 50%, transparent);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--sm-space-2);
+}

@@ -1,0 +1,24 @@
+<dialog
+  #dialog
+  class="sm-panel"
+  [attr.aria-labelledby]="id + '-title'"
+  [attr.aria-describedby]="id + '-description'"
+  (cancel)="dismiss($event)"
+>
+  <h2 #heading tabindex="-1" [id]="id + '-title'">{{ title() }}</h2>
+  <p [id]="id + '-description'">{{ description() }}</p>
+  <div class="actions">
+    <button #cancelButton smButton="outline" autofocus [disabled]="pending()" (click)="dismiss()">
+      {{ cancelLabel() }}
+    </button>
+    <button
+      [smButton]="variant() === 'destructive' ? 'danger' : 'primary'"
+      [disabled]="submitted()"
+      [loading]="pending()"
+      (click)="confirmOnce()"
+    >
+      {{ confirmLabel() }}
+    </button>
+  </div>
+  <span role="status" aria-atomic="true">{{ pending() ? 'Working…' : '' }}</span>
+</dialog>

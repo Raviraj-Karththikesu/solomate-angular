@@ -1,0 +1,27 @@
+@mixin focus-ring {
+  &:focus-visible {
+    outline: var(--sm-focus-width) solid var(--sm-focus);
+    outline-offset: var(--sm-focus-width);
+    box-shadow: 0 0 0 var(--sm-focus-width) var(--sm-focus-gap);
+
+    @media (forced-colors: active) {
+      outline-color: Highlight;
+    }
+  }
+}
+
+@mixin surface {
+  min-inline-size: 0;
+  color: var(--sm-text);
+  background-color: var(--sm-surface);
+  border: var(--sm-border-width) solid var(--sm-border);
+  border-radius: var(--sm-radius-panel);
+}
+
+@mixin disabled-control {
+  color: var(--sm-disabled-text);
+  background-color: var(--sm-disabled-surface);
+  border-color: var(--sm-disabled-border);
+  cursor: not-allowed;
+  opacity: 1;
+}

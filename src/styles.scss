@@ -1,0 +1,11 @@
+// Future layouts opt in with .sm-theme. The welcome page owns its own presentation.
+@use 'styles/tokens';
+@use 'styles/reset';
+@use 'styles/typography';
+@use 'styles/buttons';
+@use 'styles/forms';
+@use 'styles/cards';
+@use 'styles/tables';
+@use 'styles/badges';
+@use 'styles/feedback';
+@use 'styles/utilities';

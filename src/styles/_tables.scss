@@ -1,0 +1,50 @@
+@use 'mixins';
+
+// Give the scroll region tabindex="0", role="region" and a name linked to its caption.
+.sm-table-scroll {
+  @include mixins.surface;
+  @include mixins.focus-ring;
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
+.sm-table {
+  inline-size: 100%;
+  min-inline-size: var(--sm-table-min-width);
+  border-collapse: collapse;
+  color: var(--sm-text);
+  font-size: var(--sm-type-small);
+  line-height: var(--sm-leading-body);
+
+  caption {
+    padding: var(--sm-space-4);
+    font-size: var(--sm-type-h5);
+    font-weight: var(--sm-weight-heading);
+    text-align: start;
+  }
+
+  th,
+  td {
+    padding: var(--sm-space-3) var(--sm-space-4);
+    text-align: start;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+
+  thead {
+    background-color: var(--sm-secondary);
+  }
+
+  th {
+    font-weight: var(--sm-weight-label);
+  }
+
+  tbody tr {
+    border-block-start: var(--sm-border-width) solid var(--sm-border);
+  }
+
+  .sm-table__number {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+}

@@ -1,0 +1,31 @@
+.sm-theme {
+  font-family: var(--sm-font);
+  font-size: var(--sm-type-body);
+  font-weight: var(--sm-weight-body);
+  line-height: var(--sm-leading-body);
+}
+
+:where(.sm-theme) :is(h1, h2, h3, h4, h5, h6),
+.sm-section-heading {
+  font-weight: var(--sm-weight-heading);
+  line-height: var(--sm-leading-heading);
+  letter-spacing: var(--sm-tracking-heading);
+  overflow-wrap: anywhere;
+}
+
+@each $level in 1, 2, 3, 4, 5, 6 {
+  :where(.sm-theme) h#{$level} {
+    font-size: var(--sm-type-h#{$level});
+  }
+}
+
+.sm-section-heading {
+  margin: 0;
+  font-size: var(--sm-type-h2);
+}
+
+.sm-secondary-text {
+  color: var(--sm-text-secondary);
+  font-size: var(--sm-type-small);
+  line-height: var(--sm-leading-body);
+}

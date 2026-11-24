@@ -1,0 +1,22 @@
+nav,
+label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sm-space-2);
+}
+
+nav {
+  gap: var(--sm-space-3);
+}
+label {
+  max-inline-size: 100%;
+}
+input.sm-control {
+  inline-size: 9ch;
+  max-inline-size: 100%;
+}
+select.sm-control {
+  inline-size: auto;
+  max-inline-size: 100%;
+}

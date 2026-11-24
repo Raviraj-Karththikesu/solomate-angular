@@ -1,0 +1,24 @@
+.indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sm-space-2);
+  overflow-wrap: anywhere;
+}
+.spinner {
+  flex: none;
+  inline-size: 1em;
+  block-size: 1em;
+  border: var(--sm-focus-width) solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: var(--sm-radius-pill);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spinner {
+    animation: sm-loading-turn 1s linear infinite;
+  }
+}
+@keyframes sm-loading-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}

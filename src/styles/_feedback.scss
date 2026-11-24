@@ -1,0 +1,42 @@
+@use 'mixins';
+
+// Supply a visible state heading/message. For async updates use a live region in markup.
+.sm-state {
+  @include mixins.surface;
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: var(--sm-space-2);
+  padding: var(--sm-page-gutter);
+  overflow-wrap: anywhere;
+}
+
+.sm-state--empty {
+  border-style: dashed;
+  border-color: var(--sm-control-border);
+}
+
+.sm-state--loading {
+  color: var(--sm-info);
+  background-color: var(--sm-info-surface);
+
+  progress {
+    max-inline-size: 100%;
+    accent-color: var(--sm-info);
+  }
+}
+
+.sm-state--error,
+.sm-state--success {
+  border-inline-start: var(--sm-space-1) solid currentColor;
+}
+
+.sm-state--error {
+  color: var(--sm-error);
+  background-color: var(--sm-error-surface);
+}
+
+.sm-state--success {
+  color: var(--sm-success);
+  background-color: var(--sm-success-surface);
+}

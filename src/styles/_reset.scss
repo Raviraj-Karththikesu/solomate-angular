@@ -1,0 +1,35 @@
+@use 'mixins';
+
+.sm-theme {
+  box-sizing: border-box;
+  color-scheme: light;
+  background-color: var(--sm-canvas);
+  color: var(--sm-text);
+}
+
+:where(body.sm-theme) {
+  margin: 0;
+}
+
+:where(.sm-theme) *,
+:where(.sm-theme, .sm-theme *)::before,
+:where(.sm-theme, .sm-theme *)::after {
+  box-sizing: inherit;
+}
+
+:where(.sm-theme) :where(h1, h2, h3, h4, h5, h6, p, figure) {
+  margin: 0;
+}
+
+:where(.sm-theme) :where(button, input, select, textarea) {
+  font: inherit;
+}
+
+:where(.sm-theme) :where(:any-link) {
+  color: inherit;
+  text-underline-offset: 0.18em;
+}
+
+:where(.sm-theme, .sm-theme *) {
+  @include mixins.focus-ring;
+}

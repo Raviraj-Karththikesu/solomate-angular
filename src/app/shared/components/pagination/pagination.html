@@ -1,0 +1,40 @@
+<nav [attr.aria-label]="label()">
+  <button smButton="outline" [disabled]="page() <= 1" (click)="selectPage(page() - 1)">
+    Previous
+  </button>
+  @if (pages()) {
+    <span role="status" aria-atomic="true">Page {{ page() }} of {{ pages() }}</span>
+  } @else {
+    <span role="status">0 items</span>
+  }
+  <button smButton="outline" [disabled]="page() >= pages()" (click)="selectPage(page() + 1)">
+    Next
+  </button>
+  @if (pages() > 1) {
+    <label
+      >Go to page
+      <input
+        #target
+        class="sm-control"
+        type="number"
+        inputmode="numeric"
+        min="1"
+        step="1"
+        [max]="pages()"
+        [value]="page()"
+        (keydown.enter)="$event.preventDefault(); jump(target)"
+      />
+    </label>
+    <button smButton="secondary" (click)="jump(target)">Go</button>
+  }
+  @if (sizes().length > 1) {
+    <label
+      >Items per page
+      <select class="sm-control" (change)="resize(sizeSelect)" #sizeSelect>
+        @for (option of sizes(); track option) {
+          <option [value]="option" [selected]="option === size()">{{ option }}</option>
+        }
+      </select>
+    </label>
+  }
+</nav>

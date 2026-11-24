@@ -1,0 +1,25 @@
+@use 'mixins';
+
+.sm-card,
+.sm-panel {
+  @include mixins.surface;
+  display: grid;
+  align-content: start;
+  gap: var(--sm-space-4);
+  padding: var(--sm-page-gutter);
+  overflow-wrap: anywhere;
+}
+
+.sm-card {
+  box-shadow: var(--sm-shadow-card);
+}
+
+.sm-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--sm-space-3);
+  padding-block-end: var(--sm-space-4);
+  border-block-end: var(--sm-border-width) solid var(--sm-border);
+}

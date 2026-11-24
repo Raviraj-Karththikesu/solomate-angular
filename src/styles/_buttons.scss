@@ -1,0 +1,77 @@
+@use 'mixins';
+
+// Primary is the default. Give icon-only buttons an accessible name in markup.
+.sm-button {
+  --button-fill: var(--sm-action);
+  --button-ink: var(--sm-action-on);
+  --button-hover: var(--sm-action-hover);
+  --button-active: var(--sm-action-active);
+  --button-edge: var(--button-fill);
+
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sm-space-2);
+  min-block-size: var(--sm-target);
+  min-inline-size: var(--sm-target);
+  max-inline-size: 100%;
+  padding: var(--sm-space-2) var(--sm-space-4);
+  border: var(--sm-border-width) solid var(--button-edge);
+  border-radius: var(--sm-radius-control);
+  background-color: var(--button-fill);
+  color: var(--button-ink);
+  font: var(--sm-weight-label) var(--sm-type-body) / var(--sm-leading-control) var(--sm-font);
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: background-color var(--sm-motion-fast) var(--sm-ease);
+  @include mixins.focus-ring;
+
+  @media (hover: hover) {
+    &:where(:hover) {
+      background-color: var(--button-hover);
+    }
+  }
+
+  &:where(:active) {
+    background-color: var(--button-active);
+  }
+
+  &:is(:disabled, [aria-disabled='true']) {
+    @include mixins.disabled-control;
+  }
+}
+
+.sm-button--secondary,
+.sm-button--outline {
+  --button-ink: var(--sm-action);
+  --button-hover: var(--sm-secondary-hover);
+  --button-active: var(--sm-secondary-active);
+  --button-edge: var(--sm-control-border);
+}
+
+.sm-button--secondary {
+  --button-fill: var(--sm-secondary);
+}
+
+.sm-button--outline {
+  --button-fill: var(--sm-surface);
+}
+
+.sm-button--danger {
+  --button-fill: var(--sm-error);
+  --button-hover: var(--sm-error-hover);
+  --button-active: var(--sm-error-active);
+}
+
+.sm-button--icon {
+  inline-size: var(--sm-target);
+  padding: var(--sm-space-2);
+
+  > svg {
+    inline-size: var(--sm-icon-size);
+    block-size: var(--sm-icon-size);
+  }
+}

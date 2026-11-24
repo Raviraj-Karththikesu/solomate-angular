@@ -1,0 +1,32 @@
+.sm-page {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: var(--sm-page-width);
+  min-inline-size: 0;
+  margin-inline: auto;
+  padding: var(--sm-page-gutter);
+}
+
+.sm-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--sm-space-6);
+}
+
+.sm-section-header {
+  display: grid;
+  gap: var(--sm-space-2);
+}
+
+.sm-nav-surface {
+  color: var(--sm-on-nav);
+  background-color: var(--sm-nav);
+
+  :where(a[aria-current='page']) {
+    color: var(--sm-nav-current);
+    font-weight: var(--sm-weight-heading);
+    text-decoration: underline;
+    text-decoration-thickness: var(--sm-focus-width);
+  }
+}
