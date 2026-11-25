@@ -1,0 +1,22 @@
+:host { display: block; }
+.admin-shell { min-block-size: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); }
+.sidebar { padding: var(--sm-space-5); min-inline-size: 0; }
+.brand { display: flex; align-items: center; gap: var(--sm-space-3); margin-block-end: var(--sm-space-6); }
+.brand-mark { display: grid; place-items: center; flex: none; inline-size: var(--sm-target); block-size: var(--sm-target); background: var(--sm-nav-current); color: var(--sm-nav); border-radius: var(--sm-radius-control); font-weight: var(--sm-weight-heading); }
+.brand strong { font-size: var(--sm-type-h3); }
+.brand p, .nav-label, .pending-list small { font-size: var(--sm-type-small); }
+.nav-label { margin-block: var(--sm-space-4) var(--sm-space-2); font-weight: var(--sm-weight-label); }
+.nav-link { display: flex; align-items: center; gap: var(--sm-space-3); min-block-size: var(--sm-target); padding: var(--sm-space-3); border-radius: var(--sm-radius-control); text-decoration: none; }
+.nav-link svg { flex: none; inline-size: var(--sm-icon-size); block-size: var(--sm-icon-size); }
+.nav-link.current { background: var(--sm-nav-current); color: var(--sm-nav); font-weight: var(--sm-weight-heading); }
+.pending-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sm-space-2); }
+.pending-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--sm-space-1); padding: var(--sm-space-2); border-block-end: 1px solid color-mix(in srgb, var(--sm-on-nav) 25%, transparent); }
+.workspace { min-inline-size: 0; }
+.topbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--sm-space-2); min-block-size: var(--sm-header-height); padding: var(--sm-space-3) var(--sm-page-gutter); background: var(--sm-surface); border-block-end: 1px solid var(--sm-border); font-weight: var(--sm-weight-label); }
+.role { color: var(--sm-text-secondary); font-size: var(--sm-type-small); }
+.skip-link { position: absolute; inset-block-start: var(--sm-space-2); inset-inline-start: var(--sm-space-2); z-index: var(--sm-layer-menu); transform: translateY(-200%); padding: var(--sm-space-3); background: var(--sm-surface); }
+.skip-link:focus { transform: none; }
+@media (min-width: 64rem) {
+  .admin-shell { grid-template-columns: var(--sm-sidebar-width) minmax(0, 1fr); }
+  .sidebar { position: sticky; inset-block-start: 0; align-self: start; block-size: 100dvh; overflow-y: auto; }
+}

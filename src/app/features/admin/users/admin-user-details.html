@@ -1,0 +1,203 @@
+<section class="sm-stack">
+  <header class="sm-section-header">
+    <a class="back-link" routerLink="/admin/users">
+      Back to User Management
+    </a>
+
+    <h1 class="sm-section-heading">User Details</h1>
+
+    <p class="sm-secondary-text">
+      Review account information and permitted administrative actions.
+    </p>
+  </header>
+
+  @if (mutationError(); as error) {
+    <section class="sm-card">
+      <h2>Account status could not be confirmed</h2>
+
+      <sm-error-state [error]="error" />
+
+      <p class="sm-secondary-text">
+        The operation may not have completed as expected.
+        Reload current account information before another decision.
+      </p>
+
+      @if (error.status !== 401 && error.status !== 403) {
+        <div>
+          <button smButton="outline"
+                  type="button"
+                  (click)="load()">
+            Reload account details
+          </button>
+        </div>
+      }
+    </section>
+  } @else {
+    @if (state(); as current) {
+      @switch (current.status) {
+        @case ('unavailable') {
+          <sm-empty-state
+            title="User details unavailable"
+            description="A valid user identifier and administrator session are required."
+          />
+        }
+
+        @case ('loading') {
+          <sm-loading-indicator
+            presentation="section"
+            text="Loading user details"
+          />
+        }
+
+        @case ('error') {
+          <sm-error-state
+            [error]="current.error"
+            [retryEnabled]="
+              current.error.status !== 401 &&
+              current.error.status !== 403 &&
+              current.error.status !== 404
+            "
+            (retry)="load()"
+          />
+        }
+
+        @case ('success') {
+          <section class="sm-card profile">
+            <header class="profile-header">
+              <span class="profile-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.7">
+                  <circle cx="12" cy="7" r="4"/>
+                  <path d="M4 22v-3a8 8 0 0 1 16 0v3"/>
+                </svg>
+              </span>
+
+              <div class="profile-heading">
+                <h2>{{ current.user.fullName }}</h2>
+
+                <sm-status-badge
+                  [text]="current.user.isActive ? 'Active' : 'Inactive'"
+                  [variant]="current.user.isActive ? 'success' : 'neutral'"
+                />
+              </div>
+            </header>
+
+            <dl class="details-grid">
+              <div>
+                <dt>User ID</dt>
+                <dd>{{ current.user.userId }}</dd>
+              </div>
+
+              <div>
+                <dt>Account role</dt>
+                <dd>
+                  @switch (current.user.role) {
+                    @case ('SystemAdministrator') {
+                      System Administrator
+                    }
+                    @case ('ServiceProvider') {
+                      Service Provider
+                    }
+                    @default {
+                      Traveler
+                    }
+                  }
+                </dd>
+              </div>
+
+              <div>
+                <dt>Email verification</dt>
+                <dd>
+                  <sm-status-badge
+                    [text]="current.user.isEmailVerified ? 'Verified' : 'Not verified'"
+                    [variant]="current.user.isEmailVerified ? 'success' : 'neutral'"
+                  />
+                </dd>
+              </div>
+
+              <div>
+                <dt>Registered date (UTC)</dt>
+                <dd>
+                  {{ current.user.createdAt | date:'dd MMM yyyy, HH:mm':'UTC' }}
+                </dd>
+              </div>
+
+              <div>
+                <dt>Last updated (UTC)</dt>
+                <dd>
+                  @if (current.user.updatedAt) {
+                    {{ current.user.updatedAt | date:'dd MMM yyyy, HH:mm':'UTC' }}
+                  } @else {
+                    Not available
+                  }
+                </dd>
+              </div>
+            </dl>
+          </section>
+
+          @if (outcome()) {
+            <section class="sm-card" role="status">
+              {{ outcome() }}
+            </section>
+          }
+
+          @if (eligible(current.user) || pending()) {
+            <section class="sm-card restriction">
+              <h2>Account restriction</h2>
+
+              <p class="sm-secondary-text">
+                Suspending this traveler restricts account access
+                and revokes existing sessions.
+              </p>
+
+              <label class="reason-field">
+                <span>Suspension reason (required)</span>
+
+                <textarea
+                  name="reason"
+                  rows="4"
+                  maxlength="1000"
+                  required
+                  [(ngModel)]="reason"
+                  [disabled]="pending()"
+                  aria-describedby="reason-limit"
+                ></textarea>
+              </label>
+
+              <p id="reason-limit" class="sm-secondary-text">
+                {{ reason.length }} / 1000 characters
+              </p>
+
+              <div>
+                <button
+                  smButton="danger"
+                  type="button"
+                  [disabled]="
+                    pending() ||
+                    !eligible(current.user) ||
+                    !validReason()
+                  "
+                  (click)="openConfirmation()">
+                  Suspend account
+                </button>
+              </div>
+            </section>
+          }
+        }
+      }
+    }
+  }
+
+  <sm-confirmation-dialog
+    title="Suspend traveler account?"
+    description="Confirm this account restriction using the reason you entered. Existing sessions will be revoked."
+    confirmLabel="Confirm suspension"
+    cancelLabel="Cancel"
+    variant="destructive"
+    [pending]="pending()"
+    (confirm)="confirmSuspension()"
+    (cancel)="cancelConfirmation()"
+  />
+</section>

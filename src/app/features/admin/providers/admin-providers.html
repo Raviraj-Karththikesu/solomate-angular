@@ -1,0 +1,154 @@
+<section class="sm-stack">
+  <header class="sm-section-header">
+    <h1 class="sm-section-heading">Service Provider Management</h1>
+    <p class="sm-secondary-text">
+      Search and monitor registered service providers.
+    </p>
+  </header>
+
+  @if (state(); as current) {
+    @if (current.status === 'unavailable') {
+      <sm-empty-state
+        title="Provider records unavailable"
+        description="An authenticated administrator session is required."
+      />
+    } @else {
+      <section class="sm-card filters"
+               aria-label="Provider filters">
+
+        <form (ngSubmit)="applyFilters()">
+          <div class="filter-grid">
+
+            <label class="field search-field">
+              <span>Search providers</span>
+              <input
+                type="search"
+                name="search" maxlength="150"
+                [(ngModel)]="search"
+                placeholder="Search business name"
+              />
+            </label>
+
+            <label class="field">
+              <span>Provider status</span>
+              <select name="providerStatus" [(ngModel)]="providerStatus">
+                <option value="">All statuses</option>
+                <option value="Draft">Draft</option>
+                <option value="PendingReview">Pending review</option>
+                <option value="Approved">Approved</option>
+                <option value="ChangesRequested">Changes requested</option>
+                <option value="Rejected">Rejected</option>
+                <option value="Suspended">Suspended</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Sort by</span>
+              <select name="sort" [(ngModel)]="sort">
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+              </select>
+            </label>
+
+          </div>
+
+          <div class="filter-actions">
+            <button smButton="primary" type="submit">
+              Apply filters
+            </button>
+
+            <button smButton="outline"
+                    type="button"
+                    (click)="resetFilters()">
+              Reset
+            </button>
+          </div>
+        </form>
+      </section>
+
+      @switch (current.status) {
+        @case ('loading') {
+          <sm-loading-indicator
+            presentation="section"
+            text="Loading provider records"
+          />
+        }
+
+        @case ('error') {
+          <sm-error-state
+            [error]="current.error"
+            [retryEnabled]="
+              current.error.status !== 401 &&
+              current.error.status !== 403
+            "
+            (retry)="load()"
+          />
+        }
+
+        @case ('success') {
+          <section class="sm-card results">
+            <header class="results-header">
+              <h2>Registered providers</h2>
+              <p class="sm-secondary-text" aria-live="polite">
+                {{ current.page.totalCount }} matching providers
+              </p>
+            </header>
+
+            @if (current.page.items.length === 0) {
+              <sm-empty-state
+                title="No providers found"
+                description="No records match the current page and filters."
+              />
+            } @else {
+              <div class="sm-table-scroll"
+                   tabindex="0"
+                   role="region"
+                   aria-label="Registered provider records">
+
+                <table class="sm-table">
+                  <caption class="table-caption">
+                    Registered service providers
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Business name</th>
+                      <th scope="col">Status</th>
+                      <th scope="col">Last updated (UTC)</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    @for (provider of current.page.items;
+                          track provider.providerId) {
+                      <tr>
+                        <td><a [routerLink]="['/admin/providers', provider.providerId]" [attr.aria-label]="'View details for ' + provider.businessName">{{ provider.businessName }}</a></td>
+                        <td>
+                          <sm-status-badge
+                            [text]="statusLabel(provider.status)"
+                            [variant]="provider.status === 'Approved' ? 'success' : provider.status === 'PendingReview' ? 'warning' : 'neutral'"
+                          />
+                        </td>
+                        <td>
+                          {{ provider.updatedAt | date:'dd MMM yyyy':'UTC' }}
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+
+            <sm-pagination
+              [currentPage]="current.page.page"
+              [pageSize]="current.page.pageSize"
+              [totalItems]="current.page.totalCount"
+              [pageSizes]="[10, 20, 50, 100]"
+              (pageChange)="changePage($event)"
+              (pageSizeChange)="changePageSize($event)"
+            />
+          </section>
+        }
+      }
+    }
+  }
+</section>

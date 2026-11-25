@@ -1,18 +1,81 @@
 import type { Routes } from '@angular/router';
+import { AdminLayout } from '../../layouts/admin-layout/admin-layout';
 import { RouteStatus } from '../../shared/components/route-status/route-status';
-
-// Feature ownership: System Administration developer (Jeni).
-// Replace the reserved entry during assigned feature development.
 
 export const adminRoutes: Routes = [
   {
     path: '',
-    pathMatch: 'full',
-    component: RouteStatus,
-    data: {
-      heading: 'Administration workspace',
-      message: 'Administration features are not available yet.',
-    },
+    component: AdminLayout,
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        title: 'Dashboard | SoloMate',
+        loadComponent: () =>
+          import('./dashboard/admin-dashboard').then(m => m.AdminDashboard),
+      },
+      {
+        path: 'users/:userId',
+        title: 'User Details | SoloMate',
+        loadComponent: () =>
+          import('./users/admin-user-details').then(m => m.AdminUserDetails),
+      },
+      {
+        path: 'providers/:id',
+        title: 'Provider Details | SoloMate',
+        loadComponent: () => import('./providers/admin-provider-details').then(m => m.AdminProviderDetails),
+      },
+      {
+        path: 'providers',
+        title: 'Service Provider Management | SoloMate',
+        loadComponent: () => import('./providers/admin-providers').then(m => m.AdminProviders),
+      },
+      {
+        path: 'reports/:id',
+        title: 'Report Details | SoloMate',
+        loadComponent: () =>
+          import('./reports/admin-report-details').then(m => m.AdminReportDetails),
+      },
+      {
+        path: 'reports',
+        title: 'Report Management | SoloMate',
+        loadComponent: () => import('./reports/admin-reports').then(m => m.AdminReports),
+      },
+      {
+        path: 'categories/new',
+        title: 'Create Service Category | SoloMate',
+        loadComponent: () =>
+          import('./categories/admin-category-details').then(m => m.AdminCategoryDetails),
+      },
+      {
+        path: 'categories/:id',
+        title: 'Category Details | SoloMate',
+        loadComponent: () =>
+          import('./categories/admin-category-details').then(m => m.AdminCategoryDetails),
+      },
+      {
+        path: 'categories',
+        title: 'Service Category Management | SoloMate',
+        loadComponent: () =>
+          import('./categories/admin-categories').then(m => m.AdminCategories),
+      },
+      {
+        path: 'audit',
+        title: 'Audit Logs | SoloMate',
+        loadComponent: () => import('./audit/admin-audit').then(m => m.AdminAudit),
+      },
+      {
+        path: 'users',
+        title: 'User Management | SoloMate',
+        loadComponent: () =>
+          import('./users/admin-users').then(m => m.AdminUsers),
+      },
+      {
+        path: 'dashboard',
+        title: 'Dashboard | SoloMate',
+        loadComponent: () => import('./dashboard/admin-dashboard').then(m => m.AdminDashboard),
+      },
+    ],
   },
   {
     path: '**',

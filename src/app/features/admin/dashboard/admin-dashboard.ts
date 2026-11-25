@@ -1,0 +1,234 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  Injector,
+  inject,
+  signal,
+  effect,
+  untracked,
+} from '@angular/core';
+
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import type { Subscription } from 'rxjs';
+
+import { AuthService } from '../../../core/services/auth.service';
+import { ROLES, type AuthState } from '../../../core/models/auth.models';
+
+import {
+  normalizeHttpError,
+  type CommonHttpError,
+} from '../../../core/services/http-error';
+
+import { EmptyState } from '../../../shared/components/empty-state/empty-state';
+import { ErrorState } from '../../../shared/components/error-state/error-state';
+import { LoadingIndicator } from '../../../shared/components/loading-indicator/loading-indicator';
+import { Button } from '../../../shared/directives/button';
+
+import { AdminDashboardService } from './admin-dashboard.service';
+import type { DashboardSummary } from './admin-dashboard.models';
+
+type DashboardState =
+  | { status: 'unavailable' }
+  | { status: 'loading' }
+  | { status: 'success'; summary: DashboardSummary }
+  | { status: 'error'; error: CommonHttpError };
+
+@Component({
+  selector: 'sm-admin-dashboard',
+  imports: [
+    EmptyState,
+    ErrorState,
+    LoadingIndicator,
+    Button,
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <section class="sm-stack">
+      <header class="sm-section-header">
+        <h1 class="sm-section-heading">Dashboard</h1>
+        <p class="sm-secondary-text">
+          System administration overview
+        </p>
+      </header>
+
+      @if (state(); as current) {
+        @switch (current.status) {
+          @case ('unavailable') {
+            <sm-empty-state
+              title="Dashboard data unavailable"
+              description="An authenticated administrator session is required."
+            />
+          }
+
+          @case ('loading') {
+            <sm-loading-indicator
+              presentation="section"
+              text="Loading dashboard statistics"
+            />
+          }
+
+          @case ('error') {
+            <sm-error-state
+              [error]="current.error"
+              [retryEnabled]="
+                current.error.status !== 401 &&
+                current.error.status !== 403
+              "
+              (retry)="load()"
+            />
+          }
+
+          @case ('success') {
+            <article class="sm-card metric-card">
+              <div class="metric-header">
+                <span class="metric-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"
+                    fill="none" stroke="currentColor"
+                    stroke-width="1.7">
+                    <circle cx="10" cy="8" r="4"/>
+                    <path d="M2 22v-3a8 8 0 0 1 16 0v3"/>
+                    <path d="M17 4a4 4 0 0 1 0 8M22 22v-3a7 7 0 0 0-4-6"/>
+                  </svg>
+                </span>
+                <h2>Total Users</h2>
+              </div>
+
+              <p class="metric-value" aria-live="polite">
+                {{ current.summary.totalUsers }}
+              </p>
+
+              <p class="sm-secondary-text">
+                All registered user accounts
+              </p>
+
+              <div class="metric-actions">
+                <button smButton="outline" (click)="load()">
+                  Refresh
+                </button>
+              </div>
+            </article>
+          }
+        }
+      }
+    </section>
+  `,
+  styles: `
+    .metric-card {
+      max-inline-size: 38rem;
+      gap: var(--sm-space-4);
+    }
+
+    .metric-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--sm-space-3);
+    }
+
+    .metric-header h2 {
+      font-size: var(--sm-type-h5);
+    }
+
+    .metric-icon {
+      display: grid;
+      place-items: center;
+      inline-size: 3rem;
+      block-size: 3rem;
+      background: var(--sm-secondary);
+      color: var(--sm-action);
+      border-radius: var(--sm-radius-control);
+    }
+
+    .metric-icon svg {
+      inline-size: 1.5rem;
+      block-size: 1.5rem;
+    }
+
+    .metric-value {
+      font-size: var(--sm-type-h1);
+      font-weight: var(--sm-weight-heading);
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+
+    .metric-actions {
+      display: flex;
+      flex-wrap: wrap;
+    }
+  `,
+})
+export class AdminDashboard {
+  private readonly auth = inject(AuthService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
+
+  private request?: Subscription;
+
+  protected readonly state = signal<DashboardState>({
+    status: 'unavailable',
+  });
+
+  constructor() {
+    effect(() => {
+      // Existing root routing fixtures expose currentState only.
+      // The real AuthService supplies a reactive session signal.
+      this.auth.state?.();
+
+      untracked(() => this.load());
+    });
+  }
+
+  private isCurrent(session: AuthState): boolean {
+    const current = this.auth.currentState();
+
+    return (
+      session.status === 'authenticated' &&
+      current === session &&
+      current.user.role === ROLES.administrator
+    );
+  }
+
+  protected load(): void {
+    this.request?.unsubscribe();
+
+    const session = this.auth.currentState();
+
+    if (
+      session.status !== 'authenticated' ||
+      session.user.role !== ROLES.administrator
+    ) {
+      this.state.set({ status: 'unavailable' });
+      return;
+    }
+
+    this.state.set({ status: 'loading' });
+
+    const service = this.injector.get(AdminDashboardService);
+
+    this.request = service.getSummary().pipe(
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe({
+      next: (summary) => {
+        if (!this.isCurrent(session)) {
+          this.state.set({ status: 'unavailable' });
+          return;
+        }
+
+        this.state.set({ status: 'success', summary });
+      },
+      error: (error: unknown) => {
+        if (!this.isCurrent(session)) {
+          this.state.set({ status: 'unavailable' });
+          return;
+        }
+
+        this.state.set({
+          status: 'error',
+          error: normalizeHttpError(error),
+        });
+      },
+    });
+  }
+}
