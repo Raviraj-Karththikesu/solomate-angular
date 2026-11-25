@@ -1,0 +1,158 @@
+<section class="sm-stack">
+  <header class="sm-section-header">
+    <h1 class="sm-section-heading">
+      Service Category Management
+    </h1>
+    <p class="sm-secondary-text">
+      Manage the centralized service category catalogue.
+    </p>
+  </header>
+
+  @if (state(); as current) {
+    @if (current.status === 'unavailable') {
+      <sm-empty-state
+        title="Category records unavailable"
+        description="An authenticated administrator session is required."
+      />
+    } @else {
+      @if (current.status === 'success') {
+        <div>
+          <a routerLink="/admin/categories/new">
+            Create category
+          </a>
+        </div>
+      }
+
+      <section class="sm-card filters"
+               aria-label="Category filters">
+
+        <form (ngSubmit)="applyFilters()">
+          <div class="filter-grid">
+            <label class="field">
+              <span>Search by name or slug</span>
+              <input name="search"
+                     maxlength="100"
+                     [(ngModel)]="search" />
+            </label>
+
+            <label class="field">
+              <span>Category status</span>
+              <select name="activeFilter"
+                      [(ngModel)]="activeFilter">
+                <option value="">All statuses</option>
+                <option value="true">Active</option>
+                <option value="false">Inactive</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="filter-actions">
+            <button smButton="primary" type="submit">
+              Apply filters
+            </button>
+
+            <button smButton="outline"
+                    type="button"
+                    (click)="resetFilters()">
+              Reset
+            </button>
+          </div>
+        </form>
+      </section>
+
+      @switch (current.status) {
+        @case ('loading') {
+          <sm-loading-indicator
+            presentation="section"
+            text="Loading service categories"
+          />
+        }
+
+        @case ('error') {
+          <sm-error-state
+            [error]="current.error"
+            [retryEnabled]="
+              current.error.status !== 401 &&
+              current.error.status !== 403
+            "
+            (retry)="load()"
+          />
+        }
+
+        @case ('success') {
+          <section class="sm-card results">
+            <header class="results-header">
+              <h2>Service categories</h2>
+              <p class="sm-secondary-text" aria-live="polite">
+                {{ current.page.totalCount }} matching categories
+              </p>
+            </header>
+
+            @if (current.page.items.length === 0) {
+              <sm-empty-state
+                title="No categories found"
+                description="No categories match the current page and filters."
+              />
+            } @else {
+              <div class="sm-table-scroll"
+                   tabindex="0"
+                   role="region"
+                   aria-label="Service category records">
+
+                <table class="sm-table">
+                  <caption class="table-caption">
+                    Service category catalogue
+                  </caption>
+
+                  <thead>
+                    <tr>
+                      <th scope="col">Category name</th>
+                      <th scope="col">Slug</th>
+                      <th scope="col">Status</th>
+                      <th scope="col">Updated (UTC)</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    @for (category of current.page.items;
+                          track category.categoryId) {
+                      <tr>
+                        <td>
+                          <a [routerLink]="[
+                            '/admin/categories', category.categoryId
+                          ]">
+                            {{ category.name }}
+                          </a>
+                        </td>
+                        <td>{{ category.slug }}</td>
+                        <td>
+                          <sm-status-badge
+                            [text]="category.isActive ? 'Active' : 'Inactive'"
+                            [variant]="category.isActive ? 'success' : 'neutral'"
+                          />
+                        </td>
+                        <td>
+                          {{ category.updatedAt |
+                             date:'dd MMM yyyy':'UTC' }}
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+
+            <sm-pagination
+              [currentPage]="current.page.page"
+              [pageSize]="current.page.pageSize"
+              [totalItems]="current.page.totalCount"
+              [pageSizes]="[10, 20, 50, 100]"
+              (pageChange)="changePage($event)"
+              (pageSizeChange)="changePageSize($event)"
+            />
+          </section>
+        }
+      }
+    }
+  }
+</section>

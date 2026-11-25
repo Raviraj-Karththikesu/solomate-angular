@@ -1,0 +1,90 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+.filters,
+.results {
+  min-inline-size: 0;
+}
+
+.filter-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sm-space-4);
+}
+
+.field {
+  display: grid;
+  gap: var(--sm-space-2);
+  min-inline-size: 0;
+}
+
+.field > span {
+  font-weight: 600;
+  color: var(--sm-text);
+}
+
+.field input,
+.field select {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: var(--sm-target, 2.75rem);
+  padding: var(--sm-space-3);
+  border: 1px solid var(--sm-border);
+  border-radius: var(--sm-radius-control);
+  background: var(--sm-surface);
+  color: var(--sm-text);
+  font: inherit;
+}
+
+.filter-actions,
+.results-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sm-space-3);
+}
+
+.filter-actions {
+  margin-block-start: var(--sm-space-4);
+}
+
+.results-header {
+  justify-content: space-between;
+  margin-block-end: var(--sm-space-4);
+}
+
+.results-header h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.table-caption {
+  text-align: start;
+  padding-block-end: var(--sm-space-3);
+  color: var(--sm-text-secondary);
+}
+
+.sm-table {
+  min-inline-size: 36rem;
+}
+
+.sm-table-scroll {
+  max-inline-size: 100%;
+  overflow-x: auto;
+  margin-block-end: var(--sm-space-4);
+}
+
+@media (min-width: 48rem) {
+  .filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 80rem) {
+  .filter-grid {
+    grid-template-columns: 2fr repeat(3, minmax(0, 1fr));
+  }
+}
+.sm-table td { overflow-wrap: anywhere; min-inline-size: 9rem; }

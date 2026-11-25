@@ -1,0 +1,173 @@
+<section class="sm-stack">
+  <header class="sm-section-header">
+    <h1 class="sm-section-heading">User Management</h1>
+    <p class="sm-secondary-text">
+      Search and monitor registered SoloMate accounts.
+    </p>
+  </header>
+
+  @if (state(); as current) {
+    @if (current.status === 'unavailable') {
+      <sm-empty-state
+        title="User records unavailable"
+        description="An authenticated administrator session is required."
+      />
+    } @else {
+      <section class="sm-card filters"
+               aria-label="User filters">
+
+        <form (ngSubmit)="applyFilters()">
+          <div class="filter-grid">
+
+            <label class="field search-field">
+              <span>Search users</span>
+              <input
+                type="search"
+                name="search"
+                [(ngModel)]="search"
+                placeholder="Search by full name"
+              />
+            </label>
+
+            <label class="field">
+              <span>Role</span>
+              <select name="role" [(ngModel)]="role">
+                <option value="">All roles</option>
+                <option value="Traveler">Traveler</option>
+                <option value="SystemAdministrator">
+                  System Administrator
+                </option>
+                <option value="ServiceProvider">
+                  Service Provider
+                </option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Account status</span>
+              <select
+                name="accountStatus"
+                [(ngModel)]="accountStatus">
+                <option value="">All statuses</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Sort by</span>
+              <select name="sort" [(ngModel)]="sort">
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+              </select>
+            </label>
+
+          </div>
+
+          <div class="filter-actions">
+            <button smButton="primary" type="submit">
+              Apply filters
+            </button>
+
+            <button smButton="outline"
+                    type="button"
+                    (click)="resetFilters()">
+              Reset
+            </button>
+          </div>
+        </form>
+      </section>
+
+      @switch (current.status) {
+        @case ('loading') {
+          <sm-loading-indicator
+            presentation="section"
+            text="Loading user records"
+          />
+        }
+
+        @case ('error') {
+          <sm-error-state
+            [error]="current.error"
+            [retryEnabled]="
+              current.error.status !== 401 &&
+              current.error.status !== 403
+            "
+            (retry)="load()"
+          />
+        }
+
+        @case ('success') {
+          <section class="sm-card results">
+            <header class="results-header">
+              <h2>Registered users</h2>
+              <p class="sm-secondary-text" aria-live="polite">
+                {{ current.page.totalCount }} matching users
+              </p>
+            </header>
+
+            @if (current.page.items.length === 0) {
+              <sm-empty-state
+                title="No users found"
+                description="No records match the current page and filters."
+              />
+            } @else {
+              <div class="sm-table-scroll"
+                   tabindex="0"
+                   role="region"
+                   aria-label="Registered user records">
+
+                <table class="sm-table">
+                  <caption class="table-caption">
+                    Registered SoloMate user accounts
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Full name</th>
+                      <th scope="col">Role</th>
+                      <th scope="col">Account status</th>
+                      <th scope="col">Registered</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    @for (user of current.page.items;
+                          track user.userId) {
+                      <tr>
+                        <td>
+                          <a [routerLink]="['/admin/users', user.userId]"
+                             [attr.aria-label]="'View details for ' + user.fullName">
+                            {{ user.fullName }}
+                          </a>
+                        </td>
+                        <td>{{ roleLabel(user.role) }}</td>
+                        <td>
+                          <sm-status-badge
+                            [text]="user.isActive ? 'Active' : 'Inactive'"
+                            [variant]="user.isActive ? 'success' : 'neutral'"
+                          />
+                        </td>
+                        <td>
+                          {{ user.createdAt | date:'dd MMM yyyy':'UTC' }}
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+
+            <sm-pagination
+              [currentPage]="current.page.page"
+              [pageSize]="current.page.pageSize"
+              [totalItems]="current.page.totalCount"
+              [pageSizes]="[10, 20, 50, 100]"
+              (pageChange)="changePage($event)"
+              (pageSizeChange)="changePageSize($event)"
+            />
+          </section>
+        }
+      }
+    }
+  }
+</section>
