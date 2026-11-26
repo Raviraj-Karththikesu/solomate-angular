@@ -1,0 +1,150 @@
+<section class="settings-page">
+
+  <header class="hero-banner">
+    <div class="hero-content">
+      <span class="eyebrow">
+        SOLOMATE - SERVICE PROVIDER
+      </span>
+      <h1>Account Settings</h1>
+      <p>Shared identity, approved preferences and session actions.</p>
+    </div>
+  </header>
+
+  <div class="settings-grid">
+
+    <div class="settings-column">
+
+      <section class="panel">
+
+        <h2>Shared account</h2>
+
+        <p class="notice" role="status">
+          {{ notice() }}
+        </p>
+
+        <div class="field-grid">
+
+          <label>
+            Account email
+            <input id="account-email" readonly
+              [value]="displayAccount()?.email ?? 'Unavailable'">
+          </label>
+
+          <label>
+            Role
+            <input readonly value="Service Provider">
+          </label>
+
+          <label>
+            Email verification
+            <input readonly
+              [value]="emailVerificationLabel">
+          </label>
+
+          <label>
+            Provider ID
+            <input readonly
+              [value]="displayProfile()?.providerId ?? 'Unavailable'">
+          </label>
+
+          <label>
+            Business profile status
+            <input id="business-profile-status" readonly
+              [value]="displayProfile()?.status ?? 'Unavailable'">
+          </label>
+
+          <label>
+            Full name
+            <input readonly
+              [value]="displayAccount()?.fullName ?? 'Unavailable'">
+          </label>
+
+          <label>
+            Account phone
+            <input readonly
+              [value]="displayAccount()?.phoneNumber ?? 'Unavailable'">
+          </label>
+
+        </div>
+
+        <p class="notice">
+          Identity and credential actions follow shared
+          Authentication. Business profile details
+          are managed separately.
+        </p>
+
+      </section>
+
+      <section class="panel">
+
+        <h2>Notification preferences</h2>
+
+        <h3>Review decisions</h3>
+
+        <p>Notification preferences are currently unavailable.</p>
+
+        <p class="notice">
+          Editable preferences depend on the approved
+          shared notification contract.
+        </p>
+
+      </section>
+
+    </div>
+
+    <aside class="settings-column">
+
+      <section class="panel">
+
+        <h2>Account actions</h2>
+
+        <a class="action-link"
+           routerLink="/service-provider/business-profile">
+          Open business profile
+          <span aria-hidden="true">&#8594;</span>
+        </a>
+
+        <a class="action-link"
+           routerLink="/service-provider/notifications">
+
+          View notifications
+
+          <span aria-hidden="true">&#8594;</span>
+
+        </a>
+
+        <div class="action-item">
+          <strong>Logout</strong>
+          <p>Pending shared Authentication integration.</p>
+        </div>
+
+      </section>
+
+      <section class="panel">
+
+        <h2>Session security</h2>
+
+        <h3>Secure sign-out</h3>
+
+        <p>Session termination is managed by shared Authentication.</p>
+
+        <hr>
+
+        <h3>Role and ownership</h3>
+
+        <p>Backend authorization enforces access and ownership.</p>
+
+      </section>
+
+    </aside>
+
+  </div>
+
+  <footer>
+    <a class="back-link"
+       routerLink="/service-provider">
+      Back to dashboard
+    </a>
+  </footer>
+
+</section>

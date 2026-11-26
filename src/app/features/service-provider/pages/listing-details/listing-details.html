@@ -1,0 +1,273 @@
+<section class="listing-details-page">
+
+  <header class="hero-banner">
+
+    <div class="hero-content">
+
+      <span class="eyebrow">
+        SOLOMATE - SERVICE PROVIDER
+      </span>
+
+      <h1>Listing Details</h1>
+
+      <p>View your own listing and permitted actions.</p>
+
+    </div>
+
+  </header>
+
+  @if (ownedListing()) {
+
+  <div class="details-grid">
+
+    <section class="panel">
+
+      <h2>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3L21 8L12 13L3 8Z
+                   M3 12L12 17L21 12
+                   M3 16L12 21L21 16"/>
+        </svg>
+        Listing overview
+      </h2>
+
+      @if (ownedListing(); as item) {
+
+        <div class="listing-identity">
+
+          <div class="listing-icon" aria-hidden="true">
+
+            <svg viewBox="0 0 24 24">
+              <path d="M12 3L21 8L12 13L3 8Z
+                       M3 12L12 17L21 12"/>
+            </svg>
+
+          </div>
+
+          <div class="identity-text">
+
+            <h3>{{ item.title }}</h3>
+
+            <p>
+              {{ item.listingId }} · {{ categoryName() }}
+              · {{ item.locationLabel ?? 'Location unavailable' }}
+            </p>
+
+            <span class="status-tag"
+                  [attr.data-status]="item.status">
+
+              {{ statusLabels[item.status] }}
+
+            </span>
+
+          </div>
+
+        </div>
+
+        <dl class="information-grid">
+
+          <div>
+            <dt>Listing type</dt>
+            <dd>{{ item.listingType }}</dd>
+          </div>
+
+          <div>
+            <dt>Location</dt>
+            <dd>{{ item.locationLabel ?? 'Unavailable' }}</dd>
+          </div>
+
+          <div>
+            <dt>Minimum price</dt>
+            <dd>
+              @if (item.priceMin !== null) {
+                {{ item.currencyCode ?? '' }}
+                {{ item.priceMin | number:'1.0-2' }}
+              } @else {
+                Not specified
+              }
+            </dd>
+          </div>
+
+          <div>
+            <dt>Maximum price</dt>
+            <dd>
+              @if (item.priceMax !== null) {
+                {{ item.currencyCode ?? '' }}
+                {{ item.priceMax | number:'1.0-2' }}
+              } @else {
+                Not specified
+              }
+            </dd>
+          </div>
+
+          <div>
+            <dt>Last updated</dt>
+            <dd>{{ item.updatedAt | date:'dd MMM yyyy' }}</dd>
+          </div>
+
+          <div>
+            <dt>Version</dt>
+            <dd>{{ item.version }}</dd>
+          </div>
+
+        </dl>
+
+        <section class="description">
+
+          <h3>Description</h3>
+
+          <p>
+            {{ item.description ?? 'No description provided.' }}
+          </p>
+
+        </section>
+
+        @if (item.reviewFeedback) {
+
+          <section class="review-feedback">
+
+            <h3>Administrator review feedback</h3>
+
+            <p>{{ item.reviewFeedback }}</p>
+
+          </section>
+
+        }
+
+        <section class="media-section">
+
+          <h3>Listing media</h3>
+
+          <p>Listing media is currently unavailable.</p>
+
+        </section>
+
+      }
+
+    </section>
+
+    <aside class="right-column">
+
+      <section class="panel">
+
+        <h2>Manage listing</h2>
+
+        @if (editableListing(); as item) {
+
+          <a class="manage-link"
+             [routerLink]="[
+               '/service-provider/my-listings',
+               item.listingId,
+               'edit'
+             ]">
+
+            <span>Edit eligible draft</span>
+
+            <span aria-hidden="true">→</span>
+
+          </a>
+
+        } @else {
+
+          <div class="manage-item">
+
+            <strong>Edit eligible draft</strong>
+
+            <small>Editing eligibility not confirmed.</small>
+
+          </div>
+
+        }
+
+        <div class="manage-item">
+
+          <strong>Listing media</strong>
+
+          <small>Unavailable</small>
+
+        </div>
+
+        <div class="manage-item">
+
+          <strong>Operating hours</strong>
+
+          <small>Unavailable</small>
+
+        </div>
+
+        <div class="manage-item">
+
+          <strong>Review status</strong>
+
+          <small>
+            {{ ownedListing()
+              ? statusLabels[ownedListing()!.status]
+              : 'Unavailable' }}
+          </small>
+
+        </div>
+
+      </section>
+
+      <section class="panel">
+
+        <h2>Listing actions</h2>
+
+        <p class="policy-notice">
+
+          Publication requires administrator approval.
+          Public visibility depends on approved policies.
+
+        </p>
+
+        <p class="action-notice">
+
+          Archive and submission operations
+          are currently unavailable.
+
+        </p>
+
+      </section>
+
+    </aside>
+
+  </div>
+
+  } @else {
+
+    <section class="panel unavailable-panel">
+
+        <div class="empty-state" role="status">
+
+          <div class="listing-icon" aria-hidden="true">
+
+            <svg viewBox="0 0 24 24">
+              <path d="M5 3H15L19 7V21H5Z
+                       M15 3V8H19
+                       M8 12H16 M8 16H16"/>
+            </svg>
+
+          </div>
+
+          <h3>{{ detailHeading() }}</h3>
+
+          <p>{{ detailNotice() }}</p>
+
+        </div>
+
+    </section>
+
+  }
+
+  <footer class="page-footer">
+
+    <a class="back-link"
+       routerLink="/service-provider/my-listings">
+
+      ← Back to My Listings
+
+    </a>
+
+  </footer>
+
+</section>

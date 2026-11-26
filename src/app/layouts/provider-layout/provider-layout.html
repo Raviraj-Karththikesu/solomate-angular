@@ -1,0 +1,217 @@
+<div class="provider-shell sm-theme"
+     (keydown.escape)="closeMobileMenu()">
+
+  <header class="mobile-header">
+
+    <div class="brand-logo"
+         role="img"
+         aria-label="SoloMate"></div>
+
+    <button
+      #mobileMenuToggle
+      type="button"
+      class="mobile-menu-toggle"
+      [attr.aria-label]="mobileMenuOpen() ? 'Close navigation' : 'Open navigation'"
+      [attr.aria-expanded]="mobileMenuOpen()"
+      aria-controls="provider-navigation-drawer"
+      (click)="toggleMobileMenu()">
+
+      <svg viewBox="0 0 24 24"
+           aria-hidden="true">
+
+        @if (mobileMenuOpen()) {
+          <path d="M6 6L18 18M18 6L6 18"/>
+        } @else {
+          <path d="M4 6H20M4 12H20M4 18H20"/>
+        }
+
+      </svg>
+
+    </button>
+
+  </header>
+
+  <aside class="provider-sidebar"
+         id="provider-navigation-drawer"
+         [class.mobile-open]="mobileMenuOpen()">
+
+    <div class="brand">
+      <div class="brand-logo"
+           role="img"
+           aria-label="SoloMate"></div>
+      <span>Service Provider</span>
+    </div>
+
+    <nav class="navigation"
+         aria-label="Provider navigation">
+
+      <a routerLink="/service-provider"
+         routerLinkActive="active"
+         [routerLinkActiveOptions]="{ exact: true }"
+         ariaCurrentWhenActive="page"
+         class="nav-item"
+         (click)="closeMobileMenu()">
+
+        <svg viewBox="0 0 24 24"
+             aria-hidden="true">
+          <path d="M3 10L12 3L21 10V21H14V14H10V21H3Z"/>
+        </svg>
+
+        <span>Dashboard</span>
+
+      </a>
+
+          <a routerLink="/service-provider/business-profile"
+         routerLinkActive="active"
+         #profileActive="routerLinkActive"
+         ariaCurrentWhenActive="page"
+         class="nav-item"
+         (click)="closeMobileMenu()">
+
+        <svg viewBox="0 0 24 24"
+             aria-hidden="true">
+          <path d="M5 21V3H19V21Z
+                   M9 7H15
+                   M9 11H15
+                   M9 15H15"/>
+        </svg>
+
+        <span>Business Profile</span>
+
+      </a>
+
+          <a routerLink="/service-provider/verification"
+         routerLinkActive="active"
+         #verificationActive="routerLinkActive"
+         ariaCurrentWhenActive="page"
+         class="nav-item"
+         (click)="closeMobileMenu()">
+
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3L20 6V12Q20 18 12 22
+                   Q4 18 4 12V6Z
+                   M8 12L11 15L16 9"/>
+        </svg>
+
+        <span>Verification</span>
+
+      </a>
+
+          <a routerLink="/service-provider/my-listings"
+         routerLinkActive="active"
+         #listingsActive="routerLinkActive"
+         ariaCurrentWhenActive="page"
+         class="nav-item"
+         (click)="closeMobileMenu()">
+
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3L21 8L12 13L3 8Z
+                   M3 12L12 17L21 12
+                   M3 16L12 21L21 16"/>
+        </svg>
+
+        <span>My Listings</span>
+
+      </a>
+
+          <a routerLink="/service-provider/notifications"
+         routerLinkActive="active"
+         #notificationsActive="routerLinkActive"
+         ariaCurrentWhenActive="page"
+         class="nav-item"
+         (click)="closeMobileMenu()">
+
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 9A6 6 0 0 1 18 9
+                   V15L21 18H3L6 15Z
+                   M10 21H14"/>
+        </svg>
+
+        <span>Notifications</span>
+
+      </a>
+
+      <a routerLink="/service-provider/account-settings"
+         routerLinkActive="active"
+         #settingsActive="routerLinkActive"
+         ariaCurrentWhenActive="page"
+         class="nav-item"
+         (click)="closeMobileMenu()">
+
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M10 3H14L15 6L18 7L21 10V14
+                   L18 17L15 18L14 21H10L9 18
+                   L6 17L3 14V10L6 7L9 6Z"/>
+        </svg>
+
+        <span>Account Settings</span>
+
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+
+      <div class="sidebar-art"
+           aria-hidden="true"></div>
+
+      <p>
+        Empower<br>
+        Sri Lanka's local<br>
+        businesses<br>
+        with SoloMate.
+      </p>
+
+    </div>
+
+  </aside>
+
+  @if (mobileMenuOpen()) {
+
+    <button
+      type="button"
+      class="mobile-backdrop"
+      tabindex="-1"
+      aria-label="Close navigation"
+      (click)="closeMobileMenu()">
+    </button>
+
+  }
+
+  <div class="provider-workspace"
+       [attr.inert]="mobileMenuOpen() ? '' : null">
+
+    <header class="topbar">
+
+      <div class="breadcrumb">
+
+        <svg viewBox="0 0 24 24"
+             aria-hidden="true">
+          <path d="M3 10L12 3L21 10V21H14V14H10V21H3Z"/>
+        </svg>
+
+        <span>Home / {{ notificationsActive.isActive ? 'Notifications' : (settingsActive.isActive ? 'Account Settings' : (listingsActive.isActive ? listingBreadcrumb : (verificationActive.isActive ? 'Business Verification' : (isBusinessSetup ? 'Business Setup' : (profileActive.isActive ? 'Business Profile' : 'Dashboard'))))) }}</span>
+
+      </div>
+
+      <div class="account-area">
+        <span class="portal-badge">
+          SERVICE PROVIDER
+        </span>
+      </div>
+
+    </header>
+
+    <main class="page-content"
+      aria-labelledby="provider-workspace-heading">
+
+      <h2 id="provider-workspace-heading"
+          class="workspace-heading">
+        Service Provider workspace
+      </h2>
+      <router-outlet />
+    </main>
+
+  </div>
+
+</div>

@@ -1,0 +1,128 @@
+:host {
+  display: block;
+}
+
+.hero-banner {
+  display: flex;
+  align-items: center;
+  min-height: 190px;
+  overflow: hidden;
+  border-radius: 14px;
+
+  background-color: var(--sm-forest);
+
+  background-image:
+    linear-gradient(
+      90deg,
+      #073f2c 0%,
+      #073f2c 28%,
+      rgba(7,63,44,.8) 42%,
+      rgba(7,63,44,0) 70%
+    ),
+    url('../../assets/heritage-banner.png');
+
+  background-repeat: no-repeat;
+  background-position: center, right center;
+  background-size: cover, auto 100%;
+}
+
+.hero-content {
+  position: relative;
+  max-width: 440px;
+  padding: 30px;
+  color: white;
+}
+
+.hero-banner .eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.1px;
+  color: var(--sm-lime);
+}
+
+.hero-content h1 {
+  margin: 14px 0;
+  font-size: clamp(25px, 2.8vw, 40px);
+  line-height: 1.18;
+  font-weight: 700;
+  color: white;
+}
+
+.hero-content p {
+  max-width: 330px;
+  margin: 0;
+  color: #e8f3e7;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.profile-banner {
+  display: flex;
+  align-items: center;
+  min-height: 190px;
+  overflow: hidden;
+  border-radius: 14px;
+
+  background-color: var(--sm-forest);
+
+  background-image:
+    linear-gradient(
+      90deg,
+      #073f2c 0%,
+      #073f2c 28%,
+      rgba(7,63,44,.8) 42%,
+      rgba(7,63,44,0) 70%
+    ),
+    url('../../assets/heritage-banner.png');
+
+  background-repeat: no-repeat;
+  background-position: center, right center;
+  background-size: cover, auto 100%;
+}
+
+.banner-content {
+  padding: 24px;
+  color: white;
+}
+
+.profile-banner .eyebrow {
+  color: var(--sm-lime);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .8px;
+}
+
+.banner-content h1 {
+  margin: 12px 0 8px;
+  color: white;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.banner-content p {
+  margin: 8px 0 0;
+  color: #e8f3e7;
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  .hero-banner {
+    min-height: 235px;
+    background-size: cover, cover;
+    background-blend-mode: normal, multiply;
+  }
+
+  .hero-content {
+    padding: 22px;
+  }
+
+  .profile-banner {
+    min-height: 235px;
+    background-size: cover, cover;
+    background-blend-mode: normal, multiply;
+  }
+
+  .banner-content h1 {
+    font-size: 25px;
+  }
+}

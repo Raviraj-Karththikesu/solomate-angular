@@ -1,0 +1,316 @@
+<section class="create-listing-page">
+
+  <app-provider-banner
+    heading="Create New Listing"
+    description="Select an eligible category before creating a draft." />
+
+  <section class="category-panel">
+
+    <h2>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3L21 8L12 13L3 8Z
+                 M3 12L12 17L21 12
+                 M3 16L12 21L21 16"/>
+      </svg>
+
+      Select proposed category
+    </h2>
+
+    <ol class="listing-steps"
+        aria-label="Listing creation stages">
+
+      <li [attr.aria-current]="!detailsStage() ? 'step' : null">
+        <span>1</span>
+        Category
+      </li>
+
+      <li [attr.aria-current]="detailsStage() ? 'step' : null"><span>2</span>
+        Draft details
+      </li>
+
+      <li>
+        <span>3</span>
+        Media &amp; hours
+      </li>
+
+      <li>
+        <span>4</span>
+        Review
+      </li>
+
+    </ol>
+
+    <p class="policy-notice">
+
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M12 7V12 M12 16V17"/>
+      </svg>
+
+      Listing creation requires an approved business
+      profile and an active service category.
+
+    </p>
+
+    @if (displayProfileStatus() === null) {
+
+      <div class="empty-state" role="status">
+
+        <h3>
+  {{ eligibility().kind === 'loading'
+    ? 'Checking business eligibility'
+    : 'Business eligibility unavailable' }}
+</h3>
+
+        <p>
+          An authenticated business profile is required.
+        </p>
+
+      </div>
+
+    } @else if (!canCreate()) {
+
+      <div class="empty-state" role="status">
+
+        <h3>Business approval required</h3>
+
+        <p>
+          Your business must be approved before
+          a listing can be created.
+        </p>
+
+      </div>
+
+    } @else if (displayCategories() === null) {
+
+      <div class="empty-state" role="status">
+
+        <h3>Categories unavailable</h3>
+
+        <p>
+          Service categories could not be loaded.
+        </p>
+
+      </div>
+
+    } @else {
+
+      <fieldset class="category-fieldset" [disabled]="detailsStage() || locked()">
+
+        <legend>Available service categories</legend>
+
+        <div class="category-grid">
+
+          @for (category of activeCategories();
+                track category.categoryId) {
+
+            <label class="category-card"
+                   [class.selected]="selectedCategory()?.categoryId === category.categoryId">
+
+              <svg viewBox="0 0 24 24"
+                   aria-hidden="true">
+
+                <path d="M12 3L21 8L12 13L3 8Z
+                         M3 12L12 17L21 12"/>
+
+              </svg>
+
+              <span>{{ category.name }}</span>
+
+              <input type="radio"
+                     name="listing-category"
+                     [value]="category.categoryId"
+                     [checked]="selectedCategory()?.categoryId === category.categoryId"
+                     (change)="selectCategory(category.categoryId)">
+
+            </label>
+
+          } @empty {
+
+            <p role="status">
+              No active service categories available.
+            </p>
+
+          }
+
+        </div>
+
+      </fieldset>
+
+    }
+
+    @if (selectedCategory(); as category) {
+
+      <p class="selection-note" role="status">
+        Selected category: {{ category.name }}
+      </p>
+
+    }
+
+  </section>
+
+
+    @if (liveEligible() && selectedCategory() &&
+         !detailsStage() && !locked()) {
+
+      <button
+        type="button"
+        class="cancel-link primary-action"
+        (click)="continueToDetails()">
+        Continue to draft details
+      </button>
+
+    }
+
+    @if (liveEligible() && detailsStage() &&
+         selectedCategory() && !savedListing()) {
+
+      <form
+        class="draft-form"
+        novalidate
+        (submit)="$event.preventDefault(); saveDraft()">
+
+        <h2>Draft details</h2>
+
+        <fieldset
+          class="draft-fields"
+          [disabled]="locked()">
+
+          <label>
+            Listing title *
+            <input
+              id="draft-title"
+              maxlength="150"
+              required
+              [value]="draft().title"
+              (input)="updateDraft('title', $any($event.target).value)">
+          </label>
+
+          <label>
+            Listing type *
+            <input
+              id="draft-type"
+              maxlength="50"
+              required
+              [value]="draft().listingType"
+              (input)="updateDraft('listingType', $any($event.target).value)">
+          </label>
+
+          <label>
+            Public location
+            <input
+              maxlength="200"
+              [value]="draft().locationLabel"
+              (input)="updateDraft('locationLabel', $any($event.target).value)">
+          </label>
+
+          <label>
+            Currency code
+            <input
+              maxlength="3"
+              placeholder="e.g. LKR"
+              [value]="draft().currencyCode"
+              (input)="updateDraft('currencyCode', $any($event.target).value)">
+          </label>
+
+          <label>
+            Minimum price
+            <input
+              inputmode="decimal"
+              [value]="draft().priceMin"
+              (input)="updateDraft('priceMin', $any($event.target).value)">
+          </label>
+
+          <label>
+            Maximum price
+            <input
+              inputmode="decimal"
+              [value]="draft().priceMax"
+              (input)="updateDraft('priceMax', $any($event.target).value)">
+          </label>
+
+          <label class="draft-description">
+            Description
+            <textarea
+              rows="5"
+              maxlength="2000"
+              [value]="draft().description"
+              (input)="updateDraft('description', $any($event.target).value)">
+            </textarea>
+          </label>
+
+        </fieldset>
+
+        @if (!locked() && validationErrors().length) {
+
+          <ul class="draft-errors">
+
+            @for (error of validationErrors(); track error) {
+              <li>{{ error }}</li>
+            }
+
+          </ul>
+
+        }
+
+        @if (!locked()) {
+
+          <button
+            type="button"
+            class="cancel-link"
+            (click)="backToCategory()">
+            Back to category
+          </button>
+
+        }
+
+        @if (saveView().kind !== 'blocked') {
+
+          <button
+            type="submit"
+            class="cancel-link primary-action"
+            [disabled]="!canSave()">
+
+            {{ saveView().kind === 'saving'
+              ? 'Saving...'
+              : 'Save draft' }}
+
+          </button>
+
+        }
+
+      </form>
+
+    }
+
+    @if (savedListing(); as item) {
+
+      <div class="policy-notice" role="status">
+        Draft created successfully: {{ item.title }}
+      </div>
+
+      <a
+        class="cancel-link primary-action"
+        [routerLink]="[
+          '/service-provider/my-listings',
+          item.listingId
+        ]">
+        View created draft
+      </a>
+
+    }
+
+  <footer class="page-footer">
+
+    <p role="status">
+      {{ notice() }}
+    </p>
+
+    <a routerLink="/service-provider/my-listings"
+       class="cancel-link">
+      {{ locked() ? 'Back to My Listings' : 'Cancel' }}
+    </a>
+
+  </footer>
+
+</section>

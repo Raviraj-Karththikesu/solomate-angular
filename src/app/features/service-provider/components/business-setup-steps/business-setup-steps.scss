@@ -1,0 +1,50 @@
+:host {
+  display: block;
+}
+
+.setup-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0;
+  margin: 0 0 24px;
+  list-style: none;
+}
+
+.setup-steps li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 0 12px;
+  border-bottom: 2px solid var(--sm-border);
+  color: var(--sm-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.step-number {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--sm-sage);
+}
+
+.setup-steps .current-step {
+  border-color: var(--sm-emerald);
+  color: var(--sm-forest);
+}
+
+.current-step .step-number {
+  background: var(--sm-lime);
+  color: var(--sm-forest);
+}
+
+@media (max-width: 480px) {
+  .setup-steps li {
+    flex-direction: column;
+    text-align: center;
+  }
+}
