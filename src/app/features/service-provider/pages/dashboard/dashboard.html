@@ -1,0 +1,182 @@
+﻿<section class="dashboard"
+         aria-label="Provider dashboard">
+
+  <div class="hero-banner">
+
+    <div class="hero-content">
+
+      <span class="eyebrow">
+        SOLOMATE - SERVICE PROVIDER
+      </span>
+
+      <h1>
+        Showcase Sri Lanka's
+        <strong>local heritage</strong>
+      </h1>
+
+      <p>
+        Manage your business, listings
+        and admin review feedback.
+      </p>
+
+    </div>
+
+  </div>
+
+  <section class="business-panel panel"
+           aria-label="Business identity">
+
+    <div class="business-identity">
+
+      <div class="business-icon"
+           aria-hidden="true">
+
+        <svg viewBox="0 0 24 24">
+          <path d="M3 21V8L12 3L21 8V21Z
+                   M9 21V15H15V21
+                   M8 10H16"/>
+        </svg>
+
+      </div>
+
+      <div>
+        <h2>Business profile</h2>
+        @if (summary(); as data) {
+
+          <p>{{ data.businessName }}</p>
+          <p>Business status: {{ data.profileStatus }}</p>
+
+        } @else {
+
+          <p>Business information unavailable</p>
+
+        }
+      </div>
+
+    </div>
+
+    <div class="review-notice">
+      Your listings require separate administrator
+      review before publication.
+    </div>
+
+  </section>
+
+  <section class="statistics"
+           aria-label="Listing statistics">
+
+    @for (stat of statistics(); track stat.label) {
+
+      <article class="stat-card panel">
+
+        <div class="stat-icon"
+             [class]="stat.tone"
+             aria-hidden="true">
+
+          <svg viewBox="0 0 24 24">
+
+            @switch (stat.icon) {
+
+              @case ('layers') {
+                <path d="M12 3L21 8L12 13L3 8Z
+                         M3 12L12 17L21 12
+                         M3 16L12 21L21 16"/>
+              }
+
+              @case ('check') {
+                <path d="M5 12L10 17L19 7"/>
+              }
+
+              @case ('clock') {
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M12 6V12L16 15"/>
+              }
+
+              @case ('file') {
+                <path d="M5 3H15L19 7V21H5Z
+                         M15 3V8H19
+                         M8 12H16
+                         M8 16H16"/>
+              }
+
+            }
+
+          </svg>
+
+        </div>
+
+        <div class="stat-information">
+          <span>{{ stat.label }}</span>
+          <strong [attr.aria-label]="stat.value === null ? 'Not available' : null">{{ stat.value ?? '—' }}</strong>
+        </div>
+
+      </article>
+
+    }
+
+  </section>
+
+  <div class="dashboard-columns">
+
+    <section class="recent-listings panel">
+
+      <h2>My recent listings</h2>
+
+      <div class="table-scroll">
+
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Listing</th>
+              <th scope="col">Category</th>
+              <th scope="col">Status</th>
+              <th scope="col">Last updated</th>
+              <th scope="col">Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr>
+              <td colspan="5" class="unavailable">
+                Listing information is currently unavailable.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+      </div>
+
+    </section>
+
+    <div class="right-column">
+
+      <section class="panel review-panel">
+
+        <h2>Admin review updates</h2>
+
+        <p class="unavailable">
+          Review updates are currently unavailable.
+        </p>
+
+      </section>
+
+      <section class="panel quick-actions">
+
+        <h2>Quick actions</h2>
+
+        <p class="unavailable">
+          Actions will be available when the
+          corresponding features are ready.
+        </p>
+
+      </section>
+
+    </div>
+
+  </div>
+
+  <p class="integration-notice" role="status">
+    {{ notice() }}
+  </p>
+
+</section>

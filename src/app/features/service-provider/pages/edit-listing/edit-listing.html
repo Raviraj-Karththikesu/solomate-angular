@@ -1,0 +1,385 @@
+﻿<section class="edit-listing-page">
+
+  <header class="hero-banner">
+
+    <div class="hero-content">
+
+      <span class="eyebrow">
+        SOLOMATE - SERVICE PROVIDER
+      </span>
+
+      <h1>Edit Listing</h1>
+
+      <p>Manage eligible draft details before review.</p>
+
+    </div>
+
+  </header>
+
+  <div class="edit-grid">
+
+    <section class="panel">
+
+      <h2>Eligible draft details</h2>
+
+      <span class="status-tag">
+        {{ displayListing()?.status ?? 'Unavailable' }}
+      </span>
+
+      <div class="field-grid" [formGroup]="form">
+
+        <div class="field">
+
+          <label for="listing-title">
+            Listing title *
+          </label>
+
+          <input id="listing-title"
+                 formControlName="title"
+                 maxlength="150"
+                 placeholder="Listing title">
+
+        </div>
+
+        <div class="field">
+
+          <label for="listing-category">
+            Category *
+          </label>
+
+          <select id="listing-category"
+                  formControlName="categoryId">
+
+            <option value="">
+              Select category
+            </option>
+
+            @if (displayListing(); as current) {
+              @if (categoryInvalid) {
+                <option [value]="current.categoryId"
+                        disabled>
+                  Current category unavailable
+                </option>
+              }
+            }
+
+            @for (category of activeCategories;
+                  track category.categoryId) {
+
+              <option [value]="category.categoryId">
+                {{ category.name }}
+              </option>
+
+            }
+
+          </select>
+
+        </div>
+
+        <div class="field">
+
+          <label for="listing-type">
+            Listing type
+          </label>
+
+          <input id="listing-type"
+                 readonly
+                 [value]="displayListing()?.listingType ?? 'Unavailable'">
+
+          <small>Listing type cannot be changed.</small>
+
+        </div>
+
+        <div class="field">
+
+          <label for="listing-location">
+            Public location label
+          </label>
+
+          <input id="listing-location"
+                 formControlName="locationLabel"
+                 maxlength="200"
+                 placeholder="Public location">
+
+        </div>
+
+        <div class="field">
+
+          <label for="listing-min">
+            Minimum price
+          </label>
+
+          <input id="listing-min"
+                 type="number"
+                 min="0"
+                 step="0.01"
+                 formControlName="priceMin" (input)="checkPriceInput('priceMin', $event)">
+
+        </div>
+
+        <div class="field">
+
+          <label for="listing-max">
+            Maximum price
+          </label>
+
+          <input id="listing-max"
+                 type="number"
+                 min="0"
+                 step="0.01"
+                 formControlName="priceMax" (input)="checkPriceInput('priceMax', $event)">
+
+        </div>
+
+        <div class="field">
+
+          <label for="listing-currency">
+            Currency code
+          </label>
+
+          <input id="listing-currency"
+                 maxlength="3"
+                 formControlName="currencyCode"
+                 placeholder="e.g. LKR">
+
+        </div>
+
+        <div class="field full-width">
+
+          <label for="listing-description">
+            Description
+          </label>
+
+          <textarea id="listing-description"
+                    rows="5"
+                    maxlength="2000"
+                    formControlName="description">
+          </textarea>
+
+        </div>
+
+      </div>
+
+      @if (canEdit) {
+
+        @if (priceRangeInvalid) {
+          <p class="validation-error" role="alert">
+            Minimum price must not exceed maximum price.
+          </p>
+        }
+
+        @if (pricePrecisionInvalid) {
+          <p class="validation-error" role="alert">
+            Enter a supported price with at most two decimal places.
+          </p>
+        }
+
+        @if (form.controls.priceMin.invalid ||
+             form.controls.priceMax.invalid) {
+          <p class="validation-error" role="alert">
+            Prices must be non-negative.
+          </p>
+        }
+
+        @if (form.controls.currencyCode.invalid) {
+          <p class="validation-error" role="alert">
+            Enter a three-letter uppercase currency code.
+          </p>
+        }
+
+        @if (titleInvalid) {
+          <p class="validation-error" role="alert">
+            Listing title is required.
+          </p>
+        }
+
+        @if (categoryInvalid) {
+          <p class="validation-error" role="alert">
+            Select an active category.
+          </p>
+        }
+
+      } @else {
+
+        <p class="notice" role="status">
+          Editing requires an approved business,
+          an eligible owned draft and active category data.
+        </p>
+
+      }
+
+    </section>
+
+    <aside class="right-column">
+
+      <section class="panel">
+
+        <h2>Listing checklist</h2>
+
+        <div class="listing-identity">
+
+          <div class="listing-icon" aria-hidden="true">
+
+            <svg viewBox="0 0 24 24">
+              <path d="M12 3L21 8L12 13L3 8Z
+                       M3 12L12 17L21 12
+                       M3 16L12 21L21 16"/>
+            </svg>
+
+          </div>
+
+          <div>
+
+            <h3>
+              {{ displayListing()?.title ?? 'Listing unavailable' }}
+            </h3>
+
+            <p>
+              {{ displayListing()?.locationLabel ?? 'Location unavailable' }}
+            </p>
+
+          </div>
+
+        </div>
+
+        <div class="check-item">
+
+          <h3>Business approval</h3>
+
+          <p>
+            {{ displayProfile()?.status === 'Approved'
+              ? 'Business approved'
+              : 'Approval not confirmed' }}
+          </p>
+
+        </div>
+
+        <div class="check-item">
+          <h3>Media</h3>
+          <p>Media operations are currently unavailable.</p>
+        </div>
+
+        <div class="check-item">
+          <h3>Operating hours</h3>
+          <p>Operating hours integration is pending.</p>
+        </div>
+
+        <div class="check-item">
+          <h3>Evidence</h3>
+          <p>Requirements depend on approved policy.</p>
+        </div>
+
+      </section>
+
+      <section class="panel">
+
+        <h2>Version control</h2>
+
+        <dl class="version-grid">
+
+          <div>
+            <dt>Listing ID</dt>
+            <dd>{{ displayListing()?.listingId ?? 'Unavailable' }}</dd>
+          </div>
+
+          <div>
+            <dt>Current version</dt>
+            <dd>{{ displayListing()?.version ?? 'Unavailable' }}</dd>
+          </div>
+
+        </dl>
+
+        <p class="notice">
+          Unsaved edits remain local until a successful
+          API response is received.
+        </p>
+
+      </section>
+
+    </aside>
+
+  </div>
+
+  <footer class="page-footer">
+
+    <p role="status">
+      {{ notice }}
+    </p>
+
+    @if (canEdit && !locked && form.dirty) {
+
+      <button type="button"
+              class="action-button"
+              (click)="resetDraft()">
+        Reset local changes
+      </button>
+
+    }
+
+
+    @if (liveEligible && !locked && form.dirty) {
+
+      @for (error of editErrors; track error) {
+        <p class="validation-error" role="alert">
+          {{ error }}
+        </p>
+      }
+
+    }
+
+    @if (liveEligible &&
+         mutation.kind !== 'blocked' &&
+         mutation.kind !== 'saved') {
+
+      <button
+        id="save-listing"
+        type="button"
+        class="action-button"
+        [disabled]="!canSave"
+        (click)="saveDraft()">
+
+        {{ mutation.kind === 'saving'
+          ? 'Saving...'
+          : 'Save changes' }}
+
+      </button>
+
+    }
+
+    @if (mutation.kind === 'blocked') {
+
+      <button
+        id="reload-listing"
+        type="button"
+        class="action-button"
+        (click)="reloadRecord()">
+
+        Reload record and discard local edits
+
+      </button>
+
+    }
+
+    @if (mutation.kind === 'saved') {
+
+      <a
+        class="action-button"
+        [routerLink]="[
+          '/service-provider/my-listings',
+          displayListing()?.listingId
+        ]">
+
+        View saved listing
+
+      </a>
+
+    }
+
+    <a routerLink="/service-provider/my-listings"
+       class="action-button">
+      Cancel
+    </a>
+
+  </footer>
+
+</section>
