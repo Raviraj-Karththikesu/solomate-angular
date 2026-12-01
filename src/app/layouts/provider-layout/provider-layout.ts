@@ -12,11 +12,12 @@ import {
   RouterLinkActive,
   RouterOutlet
 } from '@angular/router';
+import { SignOutButton } from '../../shared/components/sign-out-button/sign-out-button';
 
 @Component({
   selector: 'app-provider-layout',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, SignOutButton],
   templateUrl: './provider-layout.html',
   styleUrl: './provider-layout.scss'
 })

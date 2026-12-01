@@ -16,13 +16,9 @@ export const routes: Routes = [
   },
   {
     path: 'login',
-    component: RouteStatus,
     title: 'Sign-in | SoloMate',
-    data: {
-      heading: 'Welcome to SoloMate',
-      message:
-        'Sign-in is currently unavailable. Authentication integration is pending.',
-    },
+    loadComponent: () =>
+      import('./features/auth/login-page').then((module) => module.LoginPage),
   },
   {
     path: 'access-denied',
