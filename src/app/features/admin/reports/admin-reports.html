@@ -119,7 +119,12 @@
                           track report.reportId) {
                       <tr>
                         <td>
-                          <a [routerLink]="['/admin/reports', report.reportId]"
+                          <a [routerLink]="['/admin/reports', report.reportId]" [queryParams]="{
+                               origin: query().origin || null,
+                               category: query().category || null,
+                               caseStatus: query().caseStatus || null,
+                               sort: query().sort === 'oldest' ? 'oldest' : null
+                             }"
                              [attr.aria-label]="'View report ' + report.reportId">
                             {{ report.origin }}
                           </a>

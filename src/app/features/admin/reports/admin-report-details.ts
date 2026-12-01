@@ -67,7 +67,7 @@ interface Confirmation {
   template: `
     <section class="sm-stack">
       <header class="sm-section-header">
-        <a routerLink="/admin/reports">
+        <a routerLink="/admin/reports" queryParamsHandling="preserve">
           Back to Report Management
         </a>
         <h1 class="sm-section-heading">Report Details</h1>

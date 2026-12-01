@@ -1,3 +1,7 @@
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
+import { filter } from 'rxjs';
+import { AdminUserSearch, MAX_USER_SEARCH_LENGTH } from './admin-user-search';
+
 import { RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import {
@@ -65,6 +69,11 @@ export class AdminUsers {
   private readonly auth = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
+  private readonly router = inject(Router);
+  private previousSession: unknown;
+  private readonly handoff = inject(AdminUserSearch);
+  private readonly route = inject(ActivatedRoute, { optional: true });
+  protected readonly searchError = signal('');
 
   private request?: Subscription;
 
@@ -82,25 +91,70 @@ export class AdminUsers {
   protected sort: UserSort = 'newest';
 
   constructor() {
+    // The search handoff is an event, not a stored query or router state.
+    this.handoff.requests.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ value, session }) => {
+        if (this.auth.currentState() !== session ||
+            session.status !== 'authenticated' ||
+            session.user.role !== ROLES.administrator) return;
+        if (this.previousSession !== session) this.resetForSession(session);
+        this.search = value;
+        this.searchError.set('');
+        this.query.update(current => ({ ...current, search: value, page: 1 }));
+        this.load();
+      });
+
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe(() => {
+      // Never read or forward a legacy URL search value.
+      if (!this.route?.snapshot.queryParamMap.has('search')) return;
+      queueMicrotask(() => {
+        if (this.destroyRef.destroyed ||
+            !this.route?.snapshot.queryParamMap.has('search')) return;
+        void this.router.navigate([], {
+          relativeTo: this.route,
+          queryParams: { search: null },
+          queryParamsHandling: 'merge',
+          preserveFragment: true,
+          replaceUrl: true,
+        }).catch(() => { /* The legacy value is never used, even on failure. */ });
+      });
+    });
+
     effect(() => {
       this.auth.state?.();
-
       untracked(() => {
-        this.search = '';
-        this.role = '';
-        this.accountStatus = '';
-        this.sort = 'newest';
-
-        this.query.set({ ...DEFAULT_USER_QUERY });
+        const session = this.auth.currentState();
+        if (session === this.previousSession) return;
+        this.resetForSession(session);
         this.load();
       });
     });
   }
 
+  private resetForSession(session: unknown): void {
+    this.previousSession = session;
+    this.search = '';
+    this.searchError.set('');
+    this.role = '';
+    this.accountStatus = '';
+    this.sort = 'newest';
+    this.query.set({ ...DEFAULT_USER_QUERY });
+  }
+
   protected applyFilters(): void {
+    this.search = this.search.trim();
+    if (this.search.length > MAX_USER_SEARCH_LENGTH) {
+      this.searchError.set('Enter no more than 80 characters.');
+      return;
+    }
+    this.searchError.set('');
+
     this.query.update(current => ({
       ...current,
-      search: this.search.trim() || undefined,
+      search: this.search || undefined,
       role: this.role || undefined,
       isActive:
         this.accountStatus === 'active' ? true :
@@ -114,6 +168,7 @@ export class AdminUsers {
   }
 
   protected resetFilters(): void {
+    this.searchError.set('');
     this.search = '';
     this.role = '';
     this.accountStatus = '';
@@ -162,6 +217,7 @@ export class AdminUsers {
     this.request?.unsubscribe();
 
     const session = this.auth.currentState();
+    if (session !== this.previousSession) this.resetForSession(session);
 
     if (
       session.status !== 'authenticated' ||

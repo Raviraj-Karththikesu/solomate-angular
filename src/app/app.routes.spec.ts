@@ -81,7 +81,9 @@ describe('SoloMate root routing', () => {
     const result = await navigate('/admin');
 
     expect(result.url).toBe('/admin');
-    expect(result.text).toContain('Administration workspace');
+    expect(result.text).toContain('Admin Dashboard');
+    expect(result.text).toContain('System administration overview');
+    expect(result.text).toContain('User Management');
   });
 
   it('allows provider to match provider route', async () => {

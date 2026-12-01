@@ -1,4 +1,4 @@
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import {
   TestBed,
   type ComponentFixture,
@@ -6,7 +6,7 @@ import {
 
 import { signal, type WritableSignal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Subject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { Pagination } from '../../../shared/components/pagination/pagination';
 
@@ -289,4 +289,143 @@ describe('Admin report list component', () => {
     fixture.debugElement.query(By.directive(Pagination)).componentInstance.pageSizeChange.emit(50);
     expect(getReports).toHaveBeenLastCalledWith({ ...DEFAULT_REPORT_QUERY, pageSize: 50 });
   });
+
+  describe('Route-filter regression', () => {
+    let routeParams: BehaviorSubject<
+      ReturnType<typeof convertToParamMap>
+    >;
+
+    function configureRoute(status: string): void {
+      routeParams = new BehaviorSubject(
+        convertToParamMap({ caseStatus: status }),
+      );
+
+      TestBed.overrideProvider(ActivatedRoute, {
+        useValue: {
+          snapshot: {
+            queryParamMap: routeParams.value,
+          },
+          queryParamMap: routeParams,
+        },
+      });
+    }
+
+    it.each([
+      'Open',
+      'Reviewing',
+      'Resolved',
+      'Dismissed',
+    ] as const)(
+      'applies supported URL status %s on the first request',
+      async status => {
+        configureRoute(status);
+
+        await start();
+
+        expect(getReports).toHaveBeenCalledOnce();
+
+        expect(getReports).toHaveBeenCalledWith({
+          ...DEFAULT_REPORT_QUERY,
+          caseStatus: status,
+        });
+
+        const select =
+          element().querySelector<HTMLSelectElement>(
+            'select[name="reportStatus"]',
+          );
+
+        expect(select?.value).toBe(status);
+      },
+    );
+
+    it('ignores an unsupported URL status', async () => {
+      configureRoute('InvalidStatus');
+
+      await start();
+
+      expect(getReports).toHaveBeenCalledOnce();
+      expect(getReports).toHaveBeenCalledWith(
+        DEFAULT_REPORT_QUERY,
+      );
+    });
+
+    it('reloads when the route status changes', async () => {
+      configureRoute('Open');
+
+      await start();
+
+      const previous = requests[0];
+
+      routeParams.next(
+        convertToParamMap({
+          caseStatus: 'Reviewing',
+        }),
+      );
+
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(previous.observed).toBe(false);
+
+      expect(getReports).toHaveBeenLastCalledWith({
+        ...DEFAULT_REPORT_QUERY,
+        caseStatus: 'Reviewing',
+      });
+    });
+
+    it('blocks anonymous filtered access', async () => {
+      configureRoute('Open');
+
+      session.set({ status: 'anonymous' });
+
+      await start();
+
+      expect(getReports).not.toHaveBeenCalled();
+    });
+
+    it('clears the URL status when Reset is clicked', async () => {
+      configureRoute('Open');
+
+      const router = TestBed.inject(Router);
+
+      const navigate = vi.spyOn(router, 'navigate')
+        .mockImplementation(async () => {
+          routeParams.next(convertToParamMap({}));
+          return true;
+        });
+
+      await start();
+
+      const reset = Array.from(
+        element().querySelectorAll('button'),
+      ).find(
+        button => button.textContent?.trim() === 'Reset',
+      );
+
+      expect(reset).toBeDefined();
+
+      reset!.click();
+
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(navigate).toHaveBeenCalledWith(
+        [],
+        expect.objectContaining({
+          queryParams: { caseStatus: null },
+          queryParamsHandling: 'merge',
+          replaceUrl: true,
+        }),
+      );
+
+      expect(getReports).toHaveBeenLastCalledWith(
+        DEFAULT_REPORT_QUERY,
+      );
+
+      navigate.mockRestore();
+    });
+  });
+
 });

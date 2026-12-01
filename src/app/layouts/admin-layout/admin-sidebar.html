@@ -1,0 +1,81 @@
+
+    <div class="brand">
+      <img class="sidebar-brand-image"
+           src="/approved-sidebar-brand.png"
+           alt="SoloMate - System Administrator" />
+      <button #mobileMenuButton class="mobile-menu-toggle" type="button"
+              aria-controls="admin-mobile-navigation"
+              [attr.aria-expanded]="mobileNavOpen()"
+              [attr.aria-label]="mobileNavOpen() ? 'Close administration navigation' : 'Open administration navigation'"
+              (click)="toggleMobileNav()">
+        <span aria-hidden="true">{{ mobileNavOpen() ? '✕' : '☰' }}</span>
+      </button>
+    </div>
+    <nav id="admin-mobile-navigation" aria-label="Administration navigation"
+         [class.mobile-nav-open]="mobileNavOpen()">
+
+      <a class="nav-link" (click)="closeMobileNav()" routerLink="/admin"
+         routerLinkActive="current" ariaCurrentWhenActive="page"
+         [routerLinkActiveOptions]="{ exact: true }">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+        </svg>
+        Dashboard
+      </a>
+      <a class="nav-link" (click)="closeMobileNav()" routerLink="/admin/users"
+         routerLinkActive="current"
+         ariaCurrentWhenActive="page"
+         [routerLinkActiveOptions]="{ exact: false }">
+        <svg aria-hidden="true" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="1.7">
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M2 21v-3a7 7 0 0 1 14 0v3M17 3a4 4 0 0 1 0 8M22 21v-3a7 7 0 0 0-4-6"/>
+        </svg>
+        User Management
+      </a>
+      <a class="nav-link" (click)="closeMobileNav()" routerLink="/admin/providers" routerLinkActive="current" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: false }">
+<svg aria-hidden="true" viewBox="0 0 24 24"
+     fill="none" stroke="currentColor" stroke-width="1.7"
+     stroke-linecap="round" stroke-linejoin="round">
+  <rect x="3" y="3" width="12" height="18" rx="1"/>
+  <path d="M15 9h6v12h-6M7 7h4M7 11h4M7 15h4"/>
+</svg>
+Service Provider Management
+</a>
+      <a class="nav-link" (click)="closeMobileNav()" routerLink="/admin/reports" routerLinkActive="current" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: false }">
+<svg aria-hidden="true" viewBox="0 0 24 24"
+     fill="none" stroke="currentColor" stroke-width="1.7"
+     stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 22V3m0 1c5-4 9 4 15 0v12c-6 4-10-4-15 0"/>
+</svg>
+Report Management
+</a>
+      <a class="nav-link" (click)="closeMobileNav()" routerLink="/admin/categories"
+         routerLinkActive="current"
+         ariaCurrentWhenActive="page"
+         [routerLinkActiveOptions]="{ exact: false }">
+<svg aria-hidden="true" viewBox="0 0 24 24"
+     fill="none" stroke="currentColor" stroke-width="1.7"
+     stroke-linecap="round" stroke-linejoin="round">
+  <rect x="3" y="3" width="7" height="7" rx="1"/>
+  <rect x="14" y="3" width="7" height="7" rx="1"/>
+  <rect x="3" y="14" width="7" height="7" rx="1"/>
+  <rect x="14" y="14" width="7" height="7" rx="1"/>
+</svg>
+Service Category Management
+</a>
+      <a class="nav-link" (click)="closeMobileNav()" routerLink="/admin/audit" routerLinkActive="current" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }">
+<svg aria-hidden="true" viewBox="0 0 24 24"
+     fill="none" stroke="currentColor" stroke-width="1.7"
+     stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+  <path d="M3 3v5h5M12 7v5l3 2"/>
+</svg>
+Audit History
+</a>
+    </nav>
+  <div class="sidebar-footer">
+      <img src="/approved-sidebar-footer.png"
+           alt="Discover Sri Lanka with SoloMate" />
+    </div>

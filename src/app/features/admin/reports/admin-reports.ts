@@ -1,4 +1,4 @@
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -11,7 +11,7 @@ import {
   untracked,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import type { Subscription } from 'rxjs';
 
 import { AuthService } from '../../../core/services/auth.service';
@@ -63,10 +63,23 @@ type ReportListState =
 })
 export class AdminReports {
   private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
 
+  private readonly route = inject(ActivatedRoute, {
+    optional: true,
+  });
+
+  private readonly routeParams = this.route
+    ? toSignal(this.route.queryParamMap, {
+        initialValue: this.route.snapshot.queryParamMap,
+      })
+    : signal(null);
+
   private request?: Subscription;
+  private previousSession: unknown;
+  private previousRouteKey?: string;
 
   protected readonly state = signal<ReportListState>({
     status: 'unavailable',
@@ -85,42 +98,205 @@ export class AdminReports {
     effect(() => {
       this.auth.state?.();
 
-      untracked(() => {
-        this.origin = '';
-        this.category = '';
-        this.reportStatus = '';
-        this.sort = 'newest';
+      const params = this.routeParams();
 
-        this.query.set({ ...DEFAULT_REPORT_QUERY });
+      untracked(() => {
+        const session = this.auth.currentState();
+
+        const authorized =
+          session.status === 'authenticated' &&
+          session.user.role === ROLES.administrator;
+
+        const origin = authorized
+          ? this.validRouteText('origin', 32)
+          : '';
+
+        const category = authorized
+          ? this.validRouteText('category', 80)
+          : '';
+
+        const status = authorized
+          ? this.validRouteStatus()
+          : '';
+
+        const sort =
+          authorized &&
+          params?.getAll('sort').length === 1 &&
+          params.get('sort') === 'oldest'
+            ? 'oldest'
+            : 'newest';
+
+        const routeKey = JSON.stringify([
+          origin,
+          category,
+          status,
+          sort,
+        ]);
+
+        const sessionChanged =
+          session !== this.previousSession;
+
+        const routeChanged =
+          routeKey !== this.previousRouteKey;
+
+        this.previousSession = session;
+        this.previousRouteKey = routeKey;
+
+        if (!sessionChanged && !routeChanged) {
+          return;
+        }
+
+        const current = this.query();
+
+        const matchesCurrent =
+          (current.origin || '') === origin &&
+          (current.category || '') === category &&
+          (current.caseStatus || '') === status &&
+          current.sort === sort;
+
+        if (
+          !sessionChanged &&
+          authorized &&
+          matchesCurrent
+        ) {
+          return;
+        }
+
+        this.origin = origin;
+        this.category = category;
+        this.reportStatus = status;
+        this.sort = sort;
+
+        this.query.set({
+          ...DEFAULT_REPORT_QUERY,
+          ...(origin ? { origin } : {}),
+          ...(category ? { category } : {}),
+          ...(status ? { caseStatus: status } : {}),
+          sort,
+        });
+
         this.load();
       });
     });
   }
 
+  private validRouteText(
+    name: string,
+    maxLength: number,
+  ): string {
+    const values =
+      this.routeParams()?.getAll(name) ?? [];
+
+    if (values.length !== 1) return '';
+
+    const value = values[0].trim();
+
+    return value.length <= maxLength
+      ? value
+      : '';
+  }
+
+  private validRouteStatus(): ReportStatus | '' {
+    const values =
+      this.routeParams()?.getAll('caseStatus') ?? [];
+
+    if (values.length !== 1) return '';
+
+    switch (values[0]) {
+      case 'Open':
+      case 'Reviewing':
+      case 'Resolved':
+      case 'Dismissed':
+        return values[0];
+      default:
+        return '';
+    }
+  }
+
   protected applyFilters(): void {
+    this.origin = this.origin.trim();
+    this.category = this.category.trim();
+
+    if (
+      this.origin.length > 32 ||
+      this.category.length > 80
+    ) {
+      return;
+    }
+
     this.query.update(current => ({
       ...current,
-      origin: this.origin.trim() || undefined,
-      category: this.category.trim() || undefined,
+      origin: this.origin || undefined,
+      category: this.category || undefined,
       caseStatus: this.reportStatus || undefined,
       sort: this.sort,
       page: 1,
     }));
 
     this.load();
+    this.syncFilterUrl();
   }
 
   protected resetFilters(): void {
     this.origin = '';
-        this.category = '';
+    this.category = '';
     this.reportStatus = '';
     this.sort = 'newest';
 
     this.query.set({ ...DEFAULT_REPORT_QUERY });
-
     this.load();
+    this.syncFilterUrl();
   }
 
+  private syncFilterUrl(): void {
+    const session = this.auth.currentState();
+
+    if (
+      session.status !== 'authenticated' ||
+      session.user.role !== ROLES.administrator ||
+      !this.route
+    ) {
+      return;
+    }
+
+    const desired: Record<string, string | null> = {
+      origin: this.origin || null,
+      category: this.category || null,
+      caseStatus: this.reportStatus || null,
+      sort: this.sort === 'oldest' ? 'oldest' : null,
+    };
+
+    const params = this.routeParams();
+
+    const changes: Record<string, string | null> = {};
+
+    for (const [key, value] of Object.entries(desired)) {
+      const current = params?.getAll(key) ?? [];
+
+      const matches = value === null
+        ? current.length === 0
+        : current.length === 1 && current[0] === value;
+
+      if (!matches) {
+        changes[key] = value;
+      }
+    }
+
+    if (Object.keys(changes).length === 0) return;
+
+    if (!this.router.navigated && !params?.keys.length) {
+      return;
+    }
+
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: changes,
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    }).catch(() => {
+      console.warn('Report filter URL synchronization failed.');
+    });
+  }
   protected changePage(page: number): void {
     if (!Number.isSafeInteger(page) || page < 1) return;
 

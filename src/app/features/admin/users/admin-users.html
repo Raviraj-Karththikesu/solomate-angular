@@ -25,8 +25,14 @@
                 type="search"
                 name="search"
                 [(ngModel)]="search"
+                (ngModelChange)="searchError.set('')"
+                autocomplete="off"
+                maxlength="80"
+                [attr.aria-invalid]="searchError() ? 'true' : null"
+                aria-describedby="admin-user-search-error"
                 placeholder="Search by full name"
               />
+              <span id="admin-user-search-error" [hidden]="!searchError()" role="status" aria-live="polite">{{ searchError() }}</span>
             </label>
 
             <label class="field">
