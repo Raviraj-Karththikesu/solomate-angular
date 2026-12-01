@@ -127,7 +127,9 @@ export class LoginPage {
     try {
       const result = await this.#auth.login({ email, password: this.password });
       if (result.ok) {
-        this.password = '';
+        // The page is destroyed by the navigation below; mutating the bound
+        // password here would trip dev-mode change detection (NG0100), whose
+        // error message echoes the old value to the console.
         const state = this.#auth.currentState();
         if (state.status === 'authenticated') {
           await this.#router.navigateByUrl(HOME_BY_ROLE[state.user.role]);
