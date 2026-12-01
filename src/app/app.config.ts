@@ -2,6 +2,8 @@ import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/
 import { provideRouter } from '@angular/router';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { jwtInterceptor } from './core/interceptors/jwt.interceptor';
+import { AUTH_TRANSPORT } from './core/services/auth-transport';
+import { HttpAuthTransport } from './core/services/http-auth-transport';
 
 import { routes } from './app.routes';
 
@@ -10,5 +12,6 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
     provideHttpClient(withFetch(), withInterceptors([jwtInterceptor])),
+    { provide: AUTH_TRANSPORT, useExisting: HttpAuthTransport },
   ],
 };

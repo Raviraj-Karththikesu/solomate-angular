@@ -60,9 +60,11 @@ describe('SoloMate root routing', () => {
     expect(result.url).toBe('/login');
   });
 
-  it('renders authentication availability notice', async () => {
+  it('renders the sign-in form', async () => {
     const result = await navigate('/login');
-    expect(result.text).toContain('Sign-in is currently unavailable');
+    expect(result.text).toContain('Sign in');
+    expect(result.text).toContain('Email');
+    expect(result.text).toContain('Password');
   });
 
   it('redirects anonymous admin access to login', async () => {
