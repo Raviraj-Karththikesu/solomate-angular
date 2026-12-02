@@ -1,8 +1,23 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ROLES } from '../../core/models/auth.models';
 import { AuthService } from '../../core/services/auth.service';
+
+type Portal = typeof ROLES.administrator | typeof ROLES.provider;
+
+const PORTALS: Record<Portal, { heading: string; lead: string; wrongRole: string }> = {
+  [ROLES.administrator]: {
+    heading: 'Administrator sign-in',
+    lead: 'Platform administrators only.',
+    wrongRole: 'This is the administrator sign-in. Service providers sign in on the service provider page.',
+  },
+  [ROLES.provider]: {
+    heading: 'Service provider sign-in',
+    lead: 'Food, guides, new places, festivals and other local experiences.',
+    wrongRole: 'This is the service provider sign-in. Administrators sign in on the administrator page.',
+  },
+};
 
 export const HOME_BY_ROLE = {
   [ROLES.administrator]: '/admin',
@@ -11,14 +26,26 @@ export const HOME_BY_ROLE = {
 
 @Component({
   selector: 'sm-login-page',
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   template: `
     <main class="login sm-theme">
       <section class="panel" aria-labelledby="login-heading">
         <p class="brand">SoloMate</p>
-        <h1 id="login-heading">Sign in</h1>
-        <p class="lead">Administrators and service providers sign in here.</p>
+        @if (portal) {
+          <h1 id="login-heading">{{ portal.heading }}</h1>
+          <p class="lead">{{ portal.lead }}</p>
+        } @else {
+          <h1 id="login-heading">Sign in</h1>
+          <p class="lead">Choose where you are signing in.</p>
+          <nav class="choices" aria-label="Sign-in options">
+            <a class="sm-button" routerLink="/admin/login">Administrator sign-in</a>
+            <a class="sm-button sm-button--outline" routerLink="/service-provider/login">
+              Service provider sign-in
+            </a>
+          </nav>
+        }
 
+        @if (portal) {
         <form (ngSubmit)="submit()" novalidate>
           <div class="sm-field">
             <label class="sm-label" for="login-email">Email</label>
@@ -56,6 +83,14 @@ export const HOME_BY_ROLE = {
             {{ busy() ? 'Signing in…' : 'Sign in' }}
           </button>
         </form>
+        <p class="switch">
+          @if (portalRole === 'SYSTEM_ADMINISTRATOR') {
+            <a routerLink="/service-provider/login">Service provider? Sign in here</a>
+          } @else {
+            <a routerLink="/admin/login">Administrator? Sign in here</a>
+          }
+        </p>
+        }
       </section>
     </main>
   `,
@@ -90,9 +125,18 @@ export const HOME_BY_ROLE = {
       margin: 8px 0 24px;
       color: var(--sm-text-secondary);
     }
-    form {
+    form,
+    .choices {
       display: grid;
       gap: 16px;
+    }
+    .choices a {
+      text-align: center;
+      text-decoration: none;
+    }
+    .switch {
+      margin: 16px 0 0;
+      text-align: center;
     }
     .sm-button {
       width: 100%;
@@ -102,6 +146,8 @@ export const HOME_BY_ROLE = {
 export class LoginPage {
   readonly #auth = inject(AuthService);
   readonly #router = inject(Router);
+  readonly portalRole = (inject(ActivatedRoute).snapshot.data['portal'] ?? null) as Portal | null;
+  readonly portal = this.portalRole ? PORTALS[this.portalRole] : null;
 
   email = '';
   password = '';
@@ -132,6 +178,12 @@ export class LoginPage {
         // error message echoes the old value to the console.
         const state = this.#auth.currentState();
         if (state.status === 'authenticated') {
+          if (this.portalRole && state.user.role !== this.portalRole) {
+            // Right credentials, wrong portal: end the session instead of redirecting across portals.
+            await this.#auth.logout();
+            this.error.set(PORTALS[this.portalRole].wrongRole);
+            return;
+          }
           await this.#router.navigateByUrl(HOME_BY_ROLE[state.user.role]);
         }
         return;

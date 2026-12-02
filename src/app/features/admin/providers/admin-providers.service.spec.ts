@@ -32,8 +32,11 @@ describe('Provider contracts', () => {
   it('rejects offset overflow', () => expect(() => validateProviderQuery({ ...DEFAULT_PROVIDER_QUERY, page: 2147483647 })).toThrow());
   it.each(['Draft', 'Approved', 'ChangesRequested', 'Rejected', 'Suspended'] as const)('blocks review of %s', status => expect(canReviewProvider({ ...provider, status })).toBe(false));
   it.each(['', '  ', 'a'.repeat(1001)])('rejects invalid reason', reason => expect(() => createProviderReview(provider, 'Rejected', reason)).toThrow());
-  it('blocks approval', () => expect(() => createProviderReview(provider, 'Approved' as ProviderDecision, 'Reviewed')).toThrow());
-  it.each(['Rejected', 'ChangesRequested'] as const)('builds exact %s request', decision => expect(createProviderReview(provider, decision, ' Reviewed ')).toEqual({ decision, reason: 'Reviewed', expectedVersion: provider.version }));
+  it('allows approval with a reason only', () => {
+    expect(createProviderReview(provider, 'Approved', ' Verified ')).toEqual({ decision: 'Approved', reason: 'Verified', expectedVersion: provider.version });
+    expect(() => createProviderReview(provider, 'Approved', '  ')).toThrow();
+  });
+  it.each(['Rejected', 'ChangesRequested', 'Approved'] as const)('builds exact %s request', decision => expect(createProviderReview(provider, decision, ' Reviewed ')).toEqual({ decision, reason: 'Reviewed', expectedVersion: provider.version }));
 });
 describe('Provider HTTP contracts', () => {
   const url = 'https://localhost:7120/api/v1/admin/provider-profiles';
@@ -86,14 +89,14 @@ describe('Provider HTTP contracts', () => {
     if (session.status === 'authenticated') session = { ...session, user: { ...session.user, role: ROLES.provider } };
     const error = vi.fn(); service.reviewProvider(provider, 'Rejected', 'Reviewed').subscribe({ error }); http.expectNone(() => true); expect(error).toHaveBeenCalledOnce();
   });
-  it.each(['Rejected', 'ChangesRequested'] as const)('POSTs exact %s contract', decision => {
+  it.each(['Rejected', 'ChangesRequested', 'Approved'] as const)('POSTs exact %s contract', decision => {
     const next = vi.fn(); service.reviewProvider(provider, decision, 'Reviewed').subscribe(next);
     const req = http.expectOne(url + '/' + provider.providerId + '/review'); expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual({ decision, reason: 'Reviewed', expectedVersion: provider.version });
     const updated = { ...provider, status: decision, version: 'AAAAAAAAAAI=' }; req.flush(updated); expect(next).toHaveBeenCalledWith(updated);
   });
-  it('blocks unsupported approval before HTTP', () => {
-    const error = vi.fn(); service.reviewProvider(provider, 'Approved' as ProviderDecision, 'Reviewed').subscribe({ error }); http.expectNone(() => true); expect(error).toHaveBeenCalledOnce();
+  it('blocks an unsupported decision before HTTP', () => {
+    const error = vi.fn(); service.reviewProvider(provider, 'Suspended' as ProviderDecision, 'Reviewed').subscribe({ error }); http.expectNone(() => true); expect(error).toHaveBeenCalledOnce();
   });
   it('does not retry conflicts', () => {
     const error = vi.fn(); service.reviewProvider(provider, 'Rejected', 'Reviewed').subscribe({ error });

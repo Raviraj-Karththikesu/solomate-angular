@@ -60,21 +60,35 @@ describe('SoloMate root routing', () => {
     expect(result.url).toBe('/login');
   });
 
-  it('renders the sign-in form', async () => {
+  it('offers a separate sign-in for each portal', async () => {
     const result = await navigate('/login');
-    expect(result.text).toContain('Sign in');
+    expect(result.text).toContain('Administrator sign-in');
+    expect(result.text).toContain('Service provider sign-in');
+    expect(result.text).not.toContain('Password');
+  });
+
+  it('renders the administrator sign-in form', async () => {
+    const result = await navigate('/admin/login');
+    expect(result.text).toContain('Administrator sign-in');
+    expect(result.text).toContain('Email');
+    expect(result.text).toContain('Password');
+  });
+
+  it('renders the service provider sign-in form', async () => {
+    const result = await navigate('/service-provider/login');
+    expect(result.text).toContain('Service provider sign-in');
     expect(result.text).toContain('Email');
     expect(result.text).toContain('Password');
   });
 
   it('redirects anonymous admin access to login', async () => {
     const result = await navigate('/admin');
-    expect(result.url).toBe('/login');
+    expect(result.url).toBe('/admin/login');
   });
 
   it('redirects anonymous provider access to login', async () => {
     const result = await navigate('/service-provider');
-    expect(result.url).toBe('/login');
+    expect(result.url).toBe('/service-provider/login');
   });
 
   it('allows administrator to match admin route', async () => {
@@ -135,6 +149,6 @@ describe('SoloMate root routing', () => {
   it('protects nested admin routes from anonymous access', async () => {
     const result = await navigate('/admin/users');
 
-    expect(result.url).toBe('/login');
+    expect(result.url).toBe('/admin/login');
   });
 });

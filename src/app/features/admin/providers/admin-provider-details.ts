@@ -37,16 +37,16 @@ type Confirmation = { provider: AdminProvider; decision: ProviderDecision; reaso
             <section class="sm-card"><h2>{{ s.provider.businessName }}</h2><dl><div><dt>Provider ID</dt><dd>{{ s.provider.providerId }}</dd></div><div><dt>Status</dt><dd>{{ statusLabel(s.provider.status) }}</dd></div><div><dt>Last updated (UTC)</dt><dd>{{ s.provider.updatedAt | date:'dd MMM yyyy, HH:mm':'UTC' }}</dd></div></dl></section>
             @if (outcome()) { <p role="status" class="sm-card">{{ outcome() }}</p> }
             @if (eligible(s.provider) || pending()) {
-              <section class="sm-card sm-stack"><h2>Provider review</h2><p class="sm-secondary-text">Request changes or reject this pending provider. Approval is not available.</p>
+              <section class="sm-card sm-stack"><h2>Provider review</h2><p class="sm-secondary-text">Approve this provider, request changes, or reject it. Approved providers can create and submit listings.</p>
                 <label>Review reason (required)<textarea name="reason" rows="4" maxlength="1000" [(ngModel)]="reason" [disabled]="pending()" aria-describedby="provider-reason-limit"></textarea></label>
                 <p id="provider-reason-limit">{{ reason.length }} / 1000 characters</p>
-                <div class="actions"><button smButton="outline" type="button" [disabled]="pending() || !validReason()" (click)="open('ChangesRequested')">Request changes</button><button smButton="danger" type="button" [disabled]="pending() || !validReason()" (click)="open('Rejected')">Reject provider</button></div>
+                <div class="actions"><button smButton="primary" type="button" [disabled]="pending() || !validReason()" (click)="open('Approved')">Approve provider</button><button smButton="outline" type="button" [disabled]="pending() || !validReason()" (click)="open('ChangesRequested')">Request changes</button><button smButton="danger" type="button" [disabled]="pending() || !validReason()" (click)="open('Rejected')">Reject provider</button></div>
               </section>
             }
           }
         }
       }
-      <sm-confirmation-dialog [title]="dialogTitle()" description="Confirm the selected review decision and the supplied reason." confirmLabel="Confirm review" cancelLabel="Cancel" variant="destructive" [pending]="pending()" (confirm)="confirm()" (cancel)="cancel()" />
+      <sm-confirmation-dialog [title]="dialogTitle()" description="Confirm the selected review decision and the supplied reason." confirmLabel="Confirm review" cancelLabel="Cancel" [variant]="destructive()?'destructive':'normal'" [pending]="pending()" (confirm)="confirm()" (cancel)="cancel()" />
     </section>`,
   styles: `:host{display:block;min-inline-size:0} dl{display:grid;gap:var(--sm-space-4);grid-template-columns:minmax(0,1fr)} dd{margin:0;overflow-wrap:anywhere} dt{color:var(--sm-text-secondary)} label{display:grid;gap:var(--sm-space-2)} textarea{box-sizing:border-box;width:100%;padding:var(--sm-space-3);font:inherit;color:var(--sm-text);background:var(--sm-surface);border:1px solid var(--sm-border);border-radius:var(--sm-radius-control);resize:vertical} .actions{display:flex;flex-wrap:wrap;gap:var(--sm-space-3)} @media(min-width:48rem){dl{grid-template-columns:repeat(2,minmax(0,1fr))}}`,
 })
@@ -65,6 +65,7 @@ export class AdminProviderDetails {
   protected readonly pending=signal(false);
   protected readonly outcome=signal('');
   protected readonly dialogTitle=signal('Confirm provider review');
+  protected readonly destructive=signal(true);
   protected reason='';
   constructor(){effect(()=>{this.auth.state?.();this.params();untracked(()=>{this.clear();this.load();});});}
   private clear(){this.read?.unsubscribe();this.write?.unsubscribe();this.dialog()?.close();this.confirmation=undefined;this.loadedSession=undefined;this.reason='';this.pending.set(false);this.outcome.set('');this.state.set({kind:'unavailable'});}
@@ -77,7 +78,7 @@ export class AdminProviderDetails {
   protected eligible(provider:AdminProvider){const session=this.auth.currentState();const id=this.params().get('id');return !!id && session===this.loadedSession && this.current(session,id) && provider.providerId.toLowerCase()===id.toLowerCase() && !this.pending() && canReviewProvider(provider);}
   protected validReason(){return !!this.reason.trim() && this.reason.length<=1000;}
   protected open(decision:ProviderDecision){const s=this.state();const id=this.params().get('id');const session=this.auth.currentState();const dialog=this.dialog();if(s.kind!=='ready'||!id||!dialog||this.confirmation||!this.eligible(s.provider)||!this.validReason())return;
-    const body=createProviderReview(s.provider,decision,this.reason);this.confirmation={provider:s.provider,decision,reason:body.reason,session,id};this.dialogTitle.set(decision==='Rejected'?'Reject provider?':'Request provider changes?');dialog.open();}
+    const body=createProviderReview(s.provider,decision,this.reason);this.confirmation={provider:s.provider,decision,reason:body.reason,session,id};this.destructive.set(decision==='Rejected');this.dialogTitle.set(decision==='Rejected'?'Reject provider?':decision==='Approved'?'Approve provider?':'Request provider changes?');dialog.open();}
   protected cancel(){if(!this.pending())this.confirmation=undefined;}
   protected confirm(){const c=this.confirmation;const s=this.state();if(!c||this.pending())return;if(s.kind!=='ready'||s.provider!==c.provider||!this.current(c.session,c.id)||!this.eligible(c.provider)){this.clear();return;}
     this.confirmation=undefined;this.pending.set(true);this.outcome.set('');

@@ -21,6 +21,20 @@ export const routes: Routes = [
       import('./features/auth/login-page').then((module) => module.LoginPage),
   },
   {
+    path: 'admin/login',
+    title: 'Administrator sign-in | SoloMate',
+    data: { portal: ROLES.administrator },
+    loadComponent: () =>
+      import('./features/auth/login-page').then((module) => module.LoginPage),
+  },
+  {
+    path: 'service-provider/login',
+    title: 'Service provider sign-in | SoloMate',
+    data: { portal: ROLES.provider },
+    loadComponent: () =>
+      import('./features/auth/login-page').then((module) => module.LoginPage),
+  },
+  {
     path: 'access-denied',
     component: RouteStatus,
     title: 'Access denied | SoloMate',
@@ -35,6 +49,7 @@ export const routes: Routes = [
     canMatch: [authGuard, roleGuard],
     data: {
       roles: [ROLES.administrator],
+      loginPath: 'admin/login',
     },
     loadChildren: () =>
       import('./features/admin/admin.routes').then(
@@ -46,6 +61,7 @@ export const routes: Routes = [
     canMatch: [authGuard, roleGuard],
     data: {
       roles: [ROLES.provider],
+      loginPath: 'service-provider/login',
     },
     loadChildren: () =>
       import('./features/service-provider/provider.routes').then(

@@ -31,6 +31,11 @@ export const adminRoutes: Routes = [
         loadComponent: () => import('./providers/admin-providers').then(m => m.AdminProviders),
       },
       {
+        path: 'listings',
+        title: 'Listing Review | SoloMate',
+        loadComponent: () => import('./listings/admin-listings').then(m => m.AdminListings),
+      },
+      {
         path: 'reports/:id',
         title: 'Report Details | SoloMate',
         loadComponent: () =>
