@@ -220,10 +220,35 @@
 
         </p>
 
+        @if (canSubmit()) {
+
+          <button class="sm-button"
+                  id="submit-listing-review"
+                  type="button"
+                  [disabled]="submitting()"
+                  (click)="submitForReview()">
+
+            {{ submitting() ? 'Submitting...' : 'Submit for review' }}
+
+          </button>
+
+        }
+
+        @if (submitBlockedReason()) {
+
+          <p class="action-notice">{{ submitBlockedReason() }}</p>
+
+        }
+
+        @if (submitMessage()) {
+
+          <p class="action-notice" role="status">{{ submitMessage() }}</p>
+
+        }
+
         <p class="action-notice">
 
-          Archive and submission operations
-          are currently unavailable.
+          Archiving is currently unavailable.
 
         </p>
 

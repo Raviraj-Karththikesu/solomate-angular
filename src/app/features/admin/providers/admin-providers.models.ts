@@ -2,7 +2,7 @@ export const PROVIDER_STATUSES = [
   'Draft', 'PendingReview', 'Approved', 'ChangesRequested', 'Rejected', 'Suspended',
 ] as const;
 export type ProviderStatus = typeof PROVIDER_STATUSES[number];
-export type ProviderDecision = 'ChangesRequested' | 'Rejected';
+export type ProviderDecision = 'Approved' | 'ChangesRequested' | 'Rejected';
 export interface AdminProvider {
   readonly providerId: string;
   readonly businessName: string;
@@ -82,7 +82,7 @@ export function canReviewProvider(p: AdminProvider): boolean {
   return validProviderId(p.providerId) && p.status === 'PendingReview' && validProviderVersion(p.version);
 }
 export function createProviderReview(p: AdminProvider, decision: ProviderDecision, reason: string): ProviderReviewRequest {
-  if (!canReviewProvider(p) || (decision !== 'ChangesRequested' && decision !== 'Rejected') ||
+  if (!canReviewProvider(p) || (decision !== 'Approved' && decision !== 'ChangesRequested' && decision !== 'Rejected') ||
       typeof reason !== 'string' || !reason.trim() || reason.length > 1000) {
     throw new Error('Invalid provider review.');
   }

@@ -5,8 +5,11 @@
 
 import {
   Component,
+  Injector,
   computed,
-  input
+  inject,
+  input,
+  signal
 } from '@angular/core';
 
 import {
@@ -19,6 +22,8 @@ import { RouterLink } from '@angular/router';
 import type {
   ProviderProfile
 } from '../../models/provider-profile.model';
+
+import { ProviderApiService } from '../../services/provider-api.service';
 
 type ListingStatus =
   | 'Draft'
@@ -74,21 +79,37 @@ export class ListingDetails {
   readonly categories =
     input<readonly ListingCategory[]>([]);
 
+  private readonly injector = inject(Injector);
+
   private readonly loader = createListingRecordLoader();
+
+  /** The listing as returned by a successful submission (newer than the loaded one). */
+  private readonly submitted = signal<ProviderListingDetails | null>(null);
+
+  readonly submitting = signal(false);
+
+  readonly submitMessage = signal<string | null>(null);
 
   readonly view = this.loader.view;
 
   readonly displayListing = computed(() => {
 
+    const submitted = this.submitted();
+
     if (!this.loader.configured) {
-      return this.listing();
+      return submitted ?? this.listing();
     }
 
     const view = this.view();
 
-    return view.kind === 'ready'
-      ? view.listing
-      : null;
+    if (view.kind !== 'ready') {
+      return null;
+    }
+
+    return submitted &&
+      submitted.listingId === view.listing.listingId
+      ? submitted
+      : view.listing;
 
   });
 
@@ -191,6 +212,71 @@ export class ListingDetails {
       validRecordVersion(listing.version) &&
       this.displayCategories().some(category => category.isActive);
   });
+
+  readonly canSubmit = computed(() => {
+    const listing = this.ownedListing();
+
+    return this.loader.configured &&
+      !!listing &&
+      this.displayProfile()?.status === 'Approved' &&
+      (listing.status === 'Draft' ||
+        listing.status === 'ChangesRequested' ||
+        listing.status === 'Unpublished') &&
+      !!listing.description?.trim() &&
+      !!listing.locationLabel?.trim() &&
+      validRecordVersion(listing.version) &&
+      !this.submitting();
+  });
+
+  readonly submitBlockedReason = computed(() => {
+    const listing = this.ownedListing();
+
+    if (
+      listing &&
+      this.displayProfile()?.status === 'Approved' &&
+      (listing.status === 'Draft' ||
+        listing.status === 'ChangesRequested' ||
+        listing.status === 'Unpublished') &&
+      (!listing.description?.trim() || !listing.locationLabel?.trim())
+    ) {
+      return 'Add a description and a location before submitting for review.';
+    }
+
+    return null;
+  });
+
+  submitForReview(): void {
+    const listing = this.ownedListing();
+
+    if (!listing || !this.canSubmit()) {
+      return;
+    }
+
+    this.submitting.set(true);
+    this.submitMessage.set(null);
+
+    this.injector
+      .get(ProviderApiService)
+      .post<ProviderListingDetails>(
+        ['provider', 'listings', listing.listingId, 'submit'],
+        { expectedVersion: listing.version }
+      )
+      .subscribe({
+        next: updated => {
+          this.submitted.set(updated);
+          this.submitting.set(false);
+          this.submitMessage.set(
+            'Submitted. An administrator will review this listing.'
+          );
+        },
+        error: () => {
+          this.submitting.set(false);
+          this.submitMessage.set(
+            'Submission could not be completed. Reload the listing and try again.'
+          );
+        }
+      });
+  }
 
   readonly editableListing = computed(() =>
     this.canEdit() ? this.ownedListing() : null

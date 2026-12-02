@@ -387,6 +387,30 @@
           Document verification is currently unavailable.
         </p>
 
+        @if (canSubmitProfile() || submitBlockedReason() || submitMessage()) {
+          <div class="submit-review">
+
+            @if (canSubmitProfile()) {
+              <button id="submit-profile-review"
+                      class="sm-button"
+                      type="button"
+                      [disabled]="submitting()"
+                      (click)="submitProfile()">
+                {{ submitting() ? 'Submitting...' : 'Submit for review' }}
+              </button>
+            }
+
+            @if (submitBlockedReason()) {
+              <p class="verification-status">{{ submitBlockedReason() }}</p>
+            }
+
+            @if (submitMessage()) {
+              <p role="status" class="verification-status">{{ submitMessage() }}</p>
+            }
+
+          </div>
+        }
+
         @if (!setupMode()) {
           <a id="open-business-verification"
              class="setup-navigation"

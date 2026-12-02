@@ -588,6 +588,96 @@ export class BusinessProfile {
 
   }
 
+  // ---- Submit for administrator review ----
+
+  readonly submitting = signal(false);
+
+  readonly submitMessage = signal<string | null>(null);
+
+  readonly canSubmitProfile = computed(() => {
+
+    const view = this.view();
+
+    return !!this.service &&
+      isActiveProvider(this.auth?.state()) &&
+      view.kind === 'ready' &&
+      (view.profile.status === 'Draft' ||
+        view.profile.status === 'ChangesRequested') &&
+      !!view.profile.description?.trim() &&
+      !this.submitting();
+
+  });
+
+  readonly submitBlockedReason = computed(() => {
+
+    const view = this.view();
+
+    if (
+      view.kind === 'ready' &&
+      (view.profile.status === 'Draft' ||
+        view.profile.status === 'ChangesRequested') &&
+      !view.profile.description?.trim()
+    ) {
+      return 'Add a business description before submitting for review.';
+    }
+
+    return null;
+
+  });
+
+  submitProfile(): void {
+
+    const session = this.auth?.state();
+    const view = this.view();
+
+    if (
+      !this.service ||
+      !isActiveProvider(session) ||
+      !session ||
+      view.kind !== 'ready' ||
+      !this.canSubmitProfile()
+    ) {
+      return;
+    }
+
+    const base = view.profile;
+
+    this.submitting.set(true);
+    this.submitMessage.set(null);
+
+    this.service.submitOwnProfile(base.version).subscribe({
+
+      next: profile => {
+
+        // Ignore a response that arrives after the session changed.
+        if (this.auth?.state() !== session) {
+          return;
+        }
+
+        this.result.set({
+          session,
+          view: { kind: 'ready', profile }
+        });
+        this.submitting.set(false);
+        this.submitMessage.set(
+          'Submitted. An administrator will review your business.'
+        );
+
+      },
+
+      error: () => {
+
+        this.submitting.set(false);
+        this.submitMessage.set(
+          'Submission could not be completed. Reload your profile and try again.'
+        );
+
+      }
+
+    });
+
+  }
+
   reloadProfileEdit(): void {
 
     if (

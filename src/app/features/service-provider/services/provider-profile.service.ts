@@ -56,6 +56,16 @@ export class ProviderProfileService {
 
   }
 
+  /** Sends the profile for administrator review (Draft or ChangesRequested only). */
+  submitOwnProfile(expectedVersion: string): Observable<ProviderProfile> {
+
+    return this.api.post<ProviderProfile>(
+      ['provider', 'me', 'submit'],
+      { expectedVersion }
+    );
+
+  }
+
   updateOwnProfile(
     request: UpdateProviderProfileRequest
   ): Observable<ProviderProfile> {
