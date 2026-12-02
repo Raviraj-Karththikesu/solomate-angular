@@ -1,0 +1,159 @@
+<section class="sm-stack">
+  <header class="sm-section-header">
+    <h1 class="sm-section-heading">Place Management</h1>
+    <p class="sm-secondary-text">
+      Manage the places travelers find in Trip Planning and that Local Lens
+      content can belong to.
+    </p>
+  </header>
+
+  @if (notice()) {
+    <p class="sm-card notice" role="status" id="place-notice">{{ notice() }}</p>
+  }
+
+  @if (form(); as open) {
+
+    <section class="sm-card form" aria-label="Place form">
+
+      <h2>{{ draft.id ? 'Edit place' : 'Add place' }}</h2>
+
+      <form (ngSubmit)="save()">
+
+        <div class="form-grid">
+
+          <label class="field">
+            <span>District</span>
+            <select name="districtId" id="place-district" [(ngModel)]="draft.districtId">
+              <option value="">Choose a district</option>
+              @for (district of districts(); track district.districtId) {
+                <option [ngValue]="district.districtId">{{ district.name }}</option>
+              }
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Place name</span>
+            <input name="name" id="place-name" maxlength="200" [(ngModel)]="draft.name" />
+          </label>
+
+          <label class="field wide">
+            <span>Description</span>
+            <textarea name="description" id="place-description" rows="3" maxlength="2000"
+                      [(ngModel)]="draft.description"></textarea>
+          </label>
+
+          <label class="field">
+            <span>Latitude</span>
+            <input name="latitude" id="place-latitude" inputmode="decimal" [(ngModel)]="draft.latitude" />
+          </label>
+
+          <label class="field">
+            <span>Longitude</span>
+            <input name="longitude" id="place-longitude" inputmode="decimal" [(ngModel)]="draft.longitude" />
+          </label>
+
+          <label class="field">
+            <span>Suggested visit (minutes)</span>
+            <input name="visitMinutes" id="place-minutes" inputmode="numeric" [(ngModel)]="draft.visitMinutes" />
+          </label>
+
+          <label class="field">
+            <span>Opening hours</span>
+            <input name="hours" id="place-hours" maxlength="500" placeholder="06:00-18:00"
+                   [(ngModel)]="draft.hours" />
+          </label>
+
+        </div>
+
+        @if (formError()) {
+          <p class="error" role="alert" id="place-error">{{ formError() }}</p>
+        }
+
+        <div class="actions">
+          <button smButton="primary" type="submit" id="place-save" [disabled]="saving()">
+            {{ saving() ? 'Saving...' : (formError() ? 'Retry save' : 'Save place') }}
+          </button>
+          <button smButton="outline" type="button" (click)="cancelForm()" [disabled]="saving()">
+            Cancel
+          </button>
+        </div>
+
+      </form>
+
+    </section>
+
+  } @else {
+
+    <div>
+      <button smButton="primary" type="button" id="place-add" (click)="startCreate()">
+        Add place
+      </button>
+    </div>
+
+  }
+
+  <section class="sm-card filters" aria-label="Place filters">
+    <form (ngSubmit)="load()">
+      <div class="filter-grid">
+        <label class="field">
+          <span>Search by place or district</span>
+          <input name="search" maxlength="100" [(ngModel)]="search" />
+        </label>
+        <label class="field">
+          <span>Status</span>
+          <select name="statusFilter" [(ngModel)]="statusFilter">
+            <option value="">All places</option>
+            <option value="true">Active</option>
+            <option value="false">Hidden</option>
+          </select>
+        </label>
+      </div>
+      <div class="actions">
+        <button smButton="primary" type="submit">Apply filters</button>
+        <button smButton="outline" type="button" (click)="resetFilters()">Reset</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="sm-card results" aria-label="Places">
+
+    @if (loading()) {
+
+      <p>Loading places...</p>
+
+    } @else if (loadError()) {
+
+      <p class="error" role="alert">{{ loadError() }}</p>
+
+    } @else if (places().length === 0) {
+
+      <p>No places match.</p>
+
+    } @else {
+
+      <p class="sm-secondary-text">{{ total() }} places</p>
+
+      <ul class="place-list">
+        @for (place of places(); track place.attractionId) {
+          <li class="place" [class.hidden-place]="!place.isActive">
+            <div class="place-main">
+              <strong>{{ place.name }}</strong>
+              <span class="sm-secondary-text">
+                {{ place.districtName }} · {{ place.isActive ? 'Active' : 'Hidden' }}
+                @if (place.defaultVisitMinutes) { · {{ place.defaultVisitMinutes }} min }
+              </span>
+            </div>
+            <div class="place-actions">
+              <button smButton="outline" type="button" (click)="startEdit(place)">Edit</button>
+              <button smButton="outline" type="button" (click)="toggle(place)">
+                {{ place.isActive ? 'Hide' : 'Activate' }}
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+
+    }
+
+  </section>
+</section>
