@@ -31,3 +31,6 @@
 * Test account `provider.local@example.test` (same password as the local admin test account; listed in the git-ignored `.env.local-test-accounts`).
 * 11 leftover "LiveCheck Category Renamed ..." categories deactivated.
 * Script: `scripts/seed-local-lens-categories.mjs` (idempotent).
+
+## Update: publishing path (backend PR #35)
+Submission rules were implemented after the lead's go-ahead: profile submit (needs a description), admin approval of profiles, listing submit (needs description and location), and new admin listing review (`/api/v1/admin/listings`). `scripts/provider-publishing-flow.mjs` runs the whole flow against the local backend: 18/18, ending with the traveler seeing the listing in Local Lens. The Angular portals do not yet have the provider "Submit for review" buttons or an admin listing-review page, so the flow is API-only for now.
