@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { ROLES } from '../../../core/models/auth.models';
 import { AuthService } from '../../../core/services/auth.service';
 
 // Shows the signed-in user and ends the session (server-side revoke + local clear).
@@ -41,13 +42,23 @@ export class SignOutButton {
   async signOut(): Promise<void> {
     if (this.busy()) return;
     this.busy.set(true);
+    // Return to the portal the user signed in to.
+    const state = this.#auth.currentState();
+    const destination =
+      state.status === 'authenticated'
+        ? state.user.role === ROLES.administrator
+          ? '/admin/login'
+          : state.user.role === ROLES.provider
+            ? '/service-provider/login'
+            : '/login'
+        : '/login';
     try {
       // AuthService clears the local session before contacting the server, so the
       // user is signed out locally even if the revoke request fails.
       await this.#auth.logout();
     } finally {
       this.busy.set(false);
-      await this.#router.navigateByUrl('/login');
+      await this.#router.navigateByUrl(destination);
     }
   }
 }
