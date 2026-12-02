@@ -1,0 +1,165 @@
+<div class="place-media" id="listing-place-media">
+
+  <h3>Place and image</h3>
+
+  <p class="hint">
+    Link this listing to a place travelers can find in Trip Planning, and add
+    an image. Both are optional until you submit for review.
+  </p>
+
+  <div class="field">
+
+    <label for="place-search">Find a place</label>
+
+    <input id="place-search"
+           type="search"
+           maxlength="100"
+           placeholder="Search places, e.g. Kandy Lake"
+           (input)="onSearch($event)" />
+
+    <label for="place-select">Place</label>
+
+    <select id="place-select"
+            [value]="selectedPlaceId()"
+            (change)="onPlaceSelected($event)">
+
+      <option value="">No place</option>
+
+      @for (place of places(); track place.attractionId) {
+
+        <option [value]="place.attractionId"
+                [selected]="place.attractionId === selectedPlaceId()">
+          {{ place.name }} ({{ place.districtName }})
+        </option>
+
+      }
+
+    </select>
+
+    @if (placesFailed()) {
+
+      <p class="error" role="alert">Places could not be loaded.</p>
+
+    }
+
+    @if (currentPlaceName(); as name) {
+
+      <p class="current">Linked place: <strong>{{ name }}</strong></p>
+
+    }
+
+    <button type="button"
+            class="sm-button"
+            id="save-listing-place"
+            [disabled]="savingPlace() || !placeChanged()"
+            (click)="savePlace()">
+
+      {{ savingPlace() ? 'Saving...' : 'Save place' }}
+
+    </button>
+
+    @if (placeMessage()) {
+
+      <p class="note" role="status">{{ placeMessage() }}</p>
+
+    }
+
+  </div>
+
+  <div class="field">
+
+    <label for="listing-image">Image</label>
+
+    <input id="listing-image"
+           type="file"
+           accept="image/*"
+           (change)="onFileChosen($event)" />
+
+    @if (pendingPreview(); as preview) {
+
+      <figure class="preview">
+
+        <img [src]="preview"
+             alt="Preview of the image you are about to upload" />
+
+        <figcaption>Preview. Not uploaded yet.</figcaption>
+
+      </figure>
+
+      <div class="row">
+
+        <button type="button"
+                class="sm-button"
+                id="upload-listing-image"
+                [disabled]="uploading()"
+                (click)="upload()">
+
+          {{ uploading() ? 'Uploading...' : (mediaError() ? 'Retry upload' : 'Upload image') }}
+
+        </button>
+
+        <button type="button"
+                class="link-button"
+                [disabled]="uploading()"
+                (click)="cancelPending()">
+
+          Cancel
+
+        </button>
+
+      </div>
+
+    }
+
+    @if (mediaMessage()) {
+
+      <p [class]="mediaError() ? 'error' : 'note'"
+         [attr.role]="mediaError() ? 'alert' : 'status'">
+
+        {{ mediaMessage() }}
+
+      </p>
+
+    }
+
+    @if (media().length > 0) {
+
+      <ul class="media-list">
+
+        @for (item of media(); track item.mediaId) {
+
+          <li>
+
+            @if (thumbnails()[item.mediaId]; as thumb) {
+
+              <img [src]="thumb" alt="Uploaded listing image" />
+
+            } @else {
+
+              <span class="thumb-placeholder">Image</span>
+
+            }
+
+            <button type="button"
+                    class="link-button"
+                    (click)="removeMedia(item)">
+
+              Remove
+
+            </button>
+
+          </li>
+
+        }
+
+      </ul>
+
+    } @else {
+
+      <p class="hint">No image uploaded yet.</p>
+
+    }
+
+  </div>
+
+</div>

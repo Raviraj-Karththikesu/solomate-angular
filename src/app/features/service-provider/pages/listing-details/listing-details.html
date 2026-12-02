@@ -179,13 +179,39 @@
 
         }
 
-        <div class="manage-item">
+        @if (editableListing(); as media) {
 
-          <strong>Listing media</strong>
+          <button type="button"
+                  class="manage-link"
+                  id="toggle-place-media"
+                  [attr.aria-expanded]="placeMediaOpen()"
+                  (click)="placeMediaOpen.set(!placeMediaOpen())">
 
-          <small>Unavailable</small>
+            <span>Place and image</span>
 
-        </div>
+            <span aria-hidden="true">{{ placeMediaOpen() ? '−' : '+' }}</span>
+
+          </button>
+
+          @if (placeMediaOpen()) {
+
+            <app-listing-place-media
+              [listing]="media"
+              (changed)="onPlaceMediaChanged($event)" />
+
+          }
+
+        } @else {
+
+          <div class="manage-item">
+
+            <strong>Listing media</strong>
+
+            <small>Unavailable</small>
+
+          </div>
+
+        }
 
         <div class="manage-item">
 
