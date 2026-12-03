@@ -65,6 +65,11 @@ export const adminRoutes: Routes = [
           import('./categories/admin-categories').then(m => m.AdminCategories),
       },
       {
+        path: 'places',
+        title: 'Place Management | SoloMate',
+        loadComponent: () => import('./places/admin-places').then(m => m.AdminPlaces),
+      },
+      {
         path: 'audit',
         title: 'Audit Logs | SoloMate',
         loadComponent: () => import('./audit/admin-audit').then(m => m.AdminAudit),
