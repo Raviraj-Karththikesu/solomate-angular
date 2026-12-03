@@ -11,6 +11,7 @@ export interface ProviderListing {
   readonly listingId: string;
   readonly providerId: string;
   readonly categoryId: string;
+  readonly attractionId?: string | null;
   readonly listingType: string;
   readonly title: string;
   readonly description: string | null;

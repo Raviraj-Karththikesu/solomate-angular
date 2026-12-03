@@ -24,6 +24,8 @@ import type {
 } from '../../models/provider-profile.model';
 
 import { ProviderApiService } from '../../services/provider-api.service';
+import { ListingPlaceMedia } from '../../components/listing-place-media/listing-place-media';
+import type { ProviderListing } from '../../models/provider-listing.model';
 
 type ListingStatus =
   | 'Draft'
@@ -38,6 +40,7 @@ interface ProviderListingDetails {
   listingId: string;
   providerId: string;
   categoryId: string;
+  attractionId?: string | null;
   title: string;
   listingType: string;
   description: string | null;
@@ -63,7 +66,8 @@ interface ListingCategory {
   imports: [
     RouterLink,
     DatePipe,
-    DecimalPipe
+    DecimalPipe,
+    ListingPlaceMedia
   ],
   templateUrl: './listing-details.html',
   styleUrl: './listing-details.scss'
@@ -85,6 +89,9 @@ export class ListingDetails {
 
   /** The listing as returned by a successful submission (newer than the loaded one). */
   private readonly submitted = signal<ProviderListingDetails | null>(null);
+
+  /** The "Place and image" section loads only when the provider opens it. */
+  readonly placeMediaOpen = signal(false);
 
   readonly submitting = signal(false);
 
@@ -244,6 +251,11 @@ export class ListingDetails {
 
     return null;
   });
+
+  /** The place or image changed: hold the newest listing so the next save or submit uses its version. */
+  onPlaceMediaChanged(updated: ProviderListing): void {
+    this.submitted.set(updated as ProviderListingDetails);
+  }
 
   submitForReview(): void {
     const listing = this.ownedListing();
