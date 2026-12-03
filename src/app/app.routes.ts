@@ -35,6 +35,14 @@ export const routes: Routes = [
       import('./features/auth/login-page').then((module) => module.LoginPage),
   },
   {
+    path: 'service-provider/register',
+    title: 'Create a service provider account | SoloMate',
+    loadComponent: () =>
+      import('./features/auth/provider-register-page').then(
+        (module) => module.ProviderRegisterPage,
+      ),
+  },
+  {
     path: 'access-denied',
     component: RouteStatus,
     title: 'Access denied | SoloMate',

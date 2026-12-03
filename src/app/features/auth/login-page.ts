@@ -83,6 +83,12 @@ export const HOME_BY_ROLE = {
             {{ busy() ? 'Signing in…' : 'Sign in' }}
           </button>
         </form>
+        @if (portalRole === 'SERVICE_PROVIDER') {
+          <p class="switch">
+            New to SoloMate?
+            <a routerLink="/service-provider/register">Create a service provider account</a>
+          </p>
+        }
         <p class="switch">
           @if (portalRole === 'SYSTEM_ADMINISTRATOR') {
             <a routerLink="/service-provider/login">Service provider? Sign in here</a>
