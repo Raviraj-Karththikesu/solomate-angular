@@ -1,5 +1,13 @@
 # SoloMate Angular Web Application
 
+## Run it locally (team)
+
+Clone `solomate-backend`, `solomate-flutter` and this repo side by side (all on `develop`), then
+double-click `solomate-backend\local-dev\START-SOLOMATE.cmd`. It starts the backend and this app on
+http://localhost:4200. Sign in as admin `admin@solomate.test` or provider `provider@solomate.test`
+(password `Demo@12345`). New providers can click **Create a service provider account**.
+Details: `solomate-backend/local-dev/README.md`.
+
 SoloMate is a travel platform with a Flutter mobile application
 and an Angular web application.
 
