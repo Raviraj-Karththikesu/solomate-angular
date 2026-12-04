@@ -68,6 +68,38 @@
 
   <div class="field">
 
+    <span class="label" id="listing-map-label">Map location</span>
+
+    <p class="hint">
+      Click the exact spot travelers should go to. Without a pin, the app uses
+      the linked place's location.
+    </p>
+
+    <sm-map-picker [value]="shownPin()"
+                   [height]="260"
+                   aria-labelledby="listing-map-label"
+                   (picked)="onPinPicked($event)" />
+
+    <button type="button"
+            class="sm-button"
+            id="save-listing-location"
+            [disabled]="savingPin() || !pendingPin()"
+            (click)="savePin()">
+
+      {{ savingPin() ? 'Saving...' : 'Save map location' }}
+
+    </button>
+
+    @if (pinMessage()) {
+
+      <p class="note" role="status">{{ pinMessage() }}</p>
+
+    }
+
+  </div>
+
+  <div class="field">
+
     <label for="listing-image">Image</label>
 
     <input id="listing-image"

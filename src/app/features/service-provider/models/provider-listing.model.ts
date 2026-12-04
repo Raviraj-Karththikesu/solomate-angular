@@ -16,6 +16,9 @@ export interface ProviderListing {
   readonly title: string;
   readonly description: string | null;
   readonly locationLabel: string | null;
+  /** Map pin the provider dropped (null when none). */
+  readonly latitude?: number | null;
+  readonly longitude?: number | null;
   readonly priceMin: number | null;
   readonly priceMax: number | null;
   readonly currencyCode: string | null;

@@ -49,6 +49,20 @@ export class ProviderPlaceMediaService {
     );
   }
 
+  /** Drops (or moves) the listing's map pin. */
+  setLocation(
+    listingId: string,
+    latitude: number,
+    longitude: number
+  ): Observable<unknown> {
+    return defer(() =>
+      this.http.put(this.url('listings', listingId, 'location'), {
+        latitude,
+        longitude
+      })
+    );
+  }
+
   listMedia(listingId: string): Observable<readonly ProviderListingMedia[]> {
     return defer(() =>
       this.http.get<readonly ProviderListingMedia[]>(

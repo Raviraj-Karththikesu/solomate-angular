@@ -15,6 +15,10 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ProviderListingService } from '../../services/provider-listing.service';
 import { ProviderPlaceMediaService } from '../../services/provider-place-media.service';
 import type { ProviderListing } from '../../models/provider-listing.model';
+import {
+  MapPicker,
+  type MapPoint
+} from '../../../../shared/components/map-picker/map-picker';
 import type {
   ProviderListingMedia,
   ProviderPlace
@@ -25,6 +29,8 @@ export interface PlaceMediaListing {
   readonly listingId: string;
   readonly version: string;
   readonly attractionId?: string | null;
+  readonly latitude?: number | null;
+  readonly longitude?: number | null;
 }
 
 /**
@@ -36,6 +42,7 @@ export interface PlaceMediaListing {
 @Component({
   selector: 'app-listing-place-media',
   standalone: true,
+  imports: [MapPicker],
   templateUrl: './listing-place-media.html',
   styleUrl: './listing-place-media.scss'
 })
@@ -149,6 +156,54 @@ export class ListingPlaceMedia implements OnInit {
           // The form keeps the traveler's choice so the save can be retried.
           this.savingPlace.set(false);
           this.placeMessage.set(this.explain(error, 'The place was not saved.'));
+        }
+      });
+  }
+
+  /** Pin chosen on the map but not saved yet (null = none chosen). */
+  readonly pendingPin = signal<MapPoint | null>(null);
+  readonly savingPin = signal(false);
+  readonly pinMessage = signal<string | null>(null);
+
+  /** The pin on the map: the one being chosen, otherwise the saved one. */
+  readonly shownPin = computed<MapPoint | null>(() => {
+    const pending = this.pendingPin();
+    if (pending) return pending;
+    const { latitude, longitude } = this.listing();
+
+    return latitude != null && longitude != null ? { latitude, longitude } : null;
+  });
+
+  onPinPicked(point: MapPoint): void {
+    this.pendingPin.set(point);
+    this.pinMessage.set(null);
+  }
+
+  savePin(): void {
+    const pin = this.pendingPin();
+    if (!pin || this.savingPin()) {
+      return;
+    }
+
+    this.savingPin.set(true);
+    this.pinMessage.set(null);
+
+    this.service
+      .setLocation(this.listing().listingId, pin.latitude, pin.longitude)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.savingPin.set(false);
+          this.pendingPin.set(null);
+          this.pinMessage.set('Map location saved.');
+          this.refreshListing();
+        },
+        error: (error: unknown) => {
+          // The chosen pin stays on the map so the save can be retried.
+          this.savingPin.set(false);
+          this.pinMessage.set(
+            this.explain(error, 'The map location was not saved.')
+          );
         }
       });
   }

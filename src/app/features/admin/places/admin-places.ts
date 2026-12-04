@@ -3,11 +3,13 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
 import { Button } from '../../../shared/directives/button';
+import { MapPicker, type MapPoint } from '../../../shared/components/map-picker/map-picker';
 import {
   AdminPlacesService,
   type AdminDistrict,
   type AdminPlace,
-  type AdminPlaceWrite
+  type AdminPlaceWrite,
+  type PlacePhoto
 } from './admin-places.service';
 
 interface PlaceForm {
@@ -19,6 +21,11 @@ interface PlaceForm {
   longitude: string;
   visitMinutes: string;
   hours: string;
+}
+
+interface PendingPhoto {
+  readonly file: File;
+  readonly url: string;
 }
 
 const EMPTY_FORM: PlaceForm = {
@@ -40,7 +47,7 @@ const EMPTY_FORM: PlaceForm = {
  */
 @Component({
   selector: 'sm-admin-places',
-  imports: [FormsModule, Button],
+  imports: [FormsModule, Button, MapPicker],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './admin-places.html',
   styleUrl: './admin-places.scss'
@@ -62,6 +69,154 @@ export class AdminPlaces implements OnInit {
   protected search = '';
   protected statusFilter: '' | 'true' | 'false' = '';
   protected draft: PlaceForm = { ...EMPTY_FORM };
+
+  /** Photos of the place being edited (already on the server). */
+  protected readonly photos = signal<readonly PlacePhoto[]>([]);
+  /** Photos chosen while adding a place; uploaded right after it is created. */
+  protected readonly pendingPhotos = signal<readonly PendingPhoto[]>([]);
+  protected readonly photoBusy = signal(false);
+  protected readonly photoError = signal<string | null>(null);
+  protected readonly maxPhotos = 10;
+
+  /** The pin shown on the map, from the latitude and longitude fields. */
+  protected pinPoint(): MapPoint | null {
+    const latitude = Number(this.draft.latitude);
+    const longitude = Number(this.draft.longitude);
+
+    return this.draft.latitude.trim() !== '' &&
+      this.draft.longitude.trim() !== '' &&
+      Number.isFinite(latitude) &&
+      Number.isFinite(longitude) &&
+      Math.abs(latitude) <= 90 &&
+      Math.abs(longitude) <= 180
+      ? { latitude, longitude }
+      : null;
+  }
+
+  protected setPin(point: MapPoint): void {
+    this.draft = {
+      ...this.draft,
+      latitude: String(point.latitude),
+      longitude: String(point.longitude)
+    };
+    this.form.set(this.draft);
+  }
+
+  protected photoSrc(photo: PlacePhoto): string {
+    return this.service.photoSrc(this.draft.id ?? '', photo.mediaId);
+  }
+
+  private static readonly photoTypes = ['image/jpeg', 'image/png', 'image/webp'];
+
+  /** Checks a chosen file the same way the server will. */
+  private checkPhoto(file: File): string | null {
+    if (!AdminPlaces.photoTypes.includes(file.type)) {
+      return `${file.name}: use a JPEG, PNG or WebP photo.`;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      return `${file.name}: the photo must be 5 MB or smaller.`;
+    }
+
+    return null;
+  }
+
+  protected choosePhotos(event: Event): void {
+    const inputElement = event.target as HTMLInputElement;
+    const files = Array.from(inputElement.files ?? []);
+    inputElement.value = '';
+    this.photoError.set(null);
+
+    const problem = files.map(f => this.checkPhoto(f)).find(p => p !== null);
+    if (problem) {
+      this.photoError.set(problem);
+      return;
+    }
+
+    const id = this.draft.id;
+    const room = this.maxPhotos - (id ? this.photos().length : this.pendingPhotos().length);
+    if (files.length > room) {
+      this.photoError.set(`A place can have up to ${this.maxPhotos} photos.`);
+      return;
+    }
+
+    if (!id) {
+      this.pendingPhotos.set([
+        ...this.pendingPhotos(),
+        ...files.map(file => ({ file, url: URL.createObjectURL(file) }))
+      ]);
+      return;
+    }
+
+    this.uploadAll(id, files, () => this.loadPhotos(id));
+  }
+
+  protected removePending(photo: PendingPhoto): void {
+    URL.revokeObjectURL(photo.url);
+    this.pendingPhotos.set(this.pendingPhotos().filter(p => p !== photo));
+  }
+
+  private clearPhotos(): void {
+    for (const p of this.pendingPhotos()) URL.revokeObjectURL(p.url);
+    this.pendingPhotos.set([]);
+    this.photos.set([]);
+    this.photoError.set(null);
+  }
+
+  protected removePhoto(photo: PlacePhoto): void {
+    const id = this.draft.id;
+    if (!id || this.photoBusy()) return;
+
+    this.photoBusy.set(true);
+    this.photoError.set(null);
+    this.service.removePhoto(id, photo.mediaId).subscribe({
+      next: () => {
+        this.photoBusy.set(false);
+        this.loadPhotos(id);
+      },
+      error: () => {
+        this.photoBusy.set(false);
+        this.photoError.set('The photo could not be removed. Try again.');
+      }
+    });
+  }
+
+  private loadPhotos(id: string): void {
+    this.service.photos(id).subscribe({
+      next: items => this.photos.set(items),
+      error: () => this.photos.set([])
+    });
+  }
+
+  /** Uploads one file after another so their order is kept. */
+  private uploadAll(id: string, files: readonly File[], done: () => void): void {
+    if (files.length === 0) {
+      this.photoBusy.set(false);
+      done();
+      return;
+    }
+
+    this.photoBusy.set(true);
+    const [first, ...rest] = files;
+    this.service.addPhoto(id, first).subscribe({
+      next: () => this.uploadAll(id, rest, done),
+      error: (error: unknown) => {
+        this.photoBusy.set(false);
+        this.photoError.set(this.explainPhoto(error, first.name));
+        done();
+      }
+    });
+  }
+
+  private explainPhoto(error: unknown, name: string): string {
+    if (error instanceof HttpErrorResponse) {
+      if (error.status === 415) return `${name}: use a JPEG, PNG or WebP photo.`;
+      if (error.status === 413) return `${name}: the photo must be 5 MB or smaller.`;
+      if (error.status === 409) return `A place can have up to ${this.maxPhotos} photos.`;
+      if (error.status === 503) return 'Photo storage is not set up on the server.';
+    }
+
+    return `${name} was not uploaded. Try again.`;
+  }
 
   ngOnInit(): void {
     this.service.districts().subscribe({
@@ -104,6 +259,7 @@ export class AdminPlaces implements OnInit {
 
   protected startCreate(): void {
     this.draft = { ...EMPTY_FORM };
+    this.clearPhotos();
     this.formError.set(null);
     this.notice.set(null);
     this.form.set(this.draft);
@@ -125,12 +281,15 @@ export class AdminPlaces implements OnInit {
     };
     this.formError.set(null);
     this.notice.set(null);
+    this.clearPhotos();
+    this.loadPhotos(place.attractionId);
     this.form.set(this.draft);
   }
 
   protected cancelForm(): void {
     this.form.set(null);
     this.formError.set(null);
+    this.clearPhotos();
   }
 
   /** Checks the form before it is sent; the server checks everything again. */
@@ -197,11 +356,24 @@ export class AdminPlaces implements OnInit {
         // Success closes the form; a failure below keeps every typed value so
         // the save can be retried without retyping or creating a duplicate.
         this.saving.set(false);
-        this.form.set(null);
-        this.notice.set(
-          id ? `Saved changes to ${place.name}.` : `Added ${place.name}.`
-        );
-        this.load();
+        const pending = this.pendingPhotos().map(p => p.file);
+        const finish = () => {
+          const failed = this.photoError();
+          this.form.set(null);
+          this.clearPhotos();
+          this.notice.set(
+            (id ? `Saved changes to ${place.name}.` : `Added ${place.name}.`) +
+              (failed ? ` ${failed} Open Edit to add photos again.` : '')
+          );
+          this.load();
+        };
+
+        if (!id && pending.length > 0) {
+          // The place exists now, so its photos can be stored.
+          this.uploadAll(place.attractionId, pending, finish);
+        } else {
+          finish();
+        }
       },
       error: (error: unknown) => {
         this.saving.set(false);

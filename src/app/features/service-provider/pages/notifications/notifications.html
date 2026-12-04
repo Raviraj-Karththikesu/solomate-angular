@@ -10,7 +10,7 @@
 
       <h1>Notifications</h1>
 
-      <p>Read only your own review and account updates.</p>
+      <p>Review decisions on your business profile and listings.</p>
 
     </div>
 
@@ -32,27 +32,63 @@
 
       </h2>
 
-      <div class="inbox-empty" role="status">
+      @if (loading()) {
 
-        <div class="empty-icon">
+        <p class="inbox-status" role="status">Loading notifications...</p>
 
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M6 9A6 6 0 0 1 18 9
-                     V15L21 18H3L6 15Z
-                     M10 21H14"/>
-          </svg>
+      } @else if (failed()) {
+
+        <div class="inbox-empty" role="alert">
+          <h3>Notifications could not be loaded</h3>
+          <p>Check your connection and try again.</p>
+          <button type="button" class="sm-button" id="notifications-retry" (click)="load()">
+            Try again
+          </button>
+        </div>
+
+      } @else if (items().length === 0) {
+
+        <div class="inbox-empty" role="status">
+
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 9A6 6 0 0 1 18 9
+                       V15L21 18H3L6 15Z
+                       M10 21H14"/>
+            </svg>
+          </div>
+
+          <h3>No notifications yet</h3>
+
+          <p>
+            You will see a notification here when an administrator reviews
+            your business profile or one of your listings.
+          </p>
 
         </div>
 
-        <h3>Notifications unavailable</h3>
+      } @else {
 
-        <p>
-          Your review and account updates will appear
-          when the approved shared notification
-          integration is available.
-        </p>
+        <ul class="inbox-list">
+          @for (item of items(); track item.id) {
+            <li>
+              <button type="button"
+                      class="inbox-item"
+                      [class.selected]="item.id === selectedId()"
+                      [attr.aria-pressed]="item.id === selectedId()"
+                      (click)="select(item)">
+                <span class="dot" [attr.data-tone]="tone(item.decision)" aria-hidden="true"></span>
+                <span class="inbox-text">
+                  <strong>{{ item.title }}</strong>
+                  <span class="inbox-message">{{ item.message }}</span>
+                  <small>{{ item.createdAt | date: 'medium' }}</small>
+                </span>
+              </button>
+            </li>
+          }
+        </ul>
 
-      </div>
+      }
 
     </section>
 
@@ -71,45 +107,47 @@
 
         </h2>
 
-        <div class="details-placeholder">
+        @if (selected(); as item) {
 
-          <h3>No notification selected</h3>
-
-          <p>
-            Notification details require an available,
-            authorized notification record.
-          </p>
-
-        </div>
-
-        <dl class="details-grid">
-
-          <div>
-            <dt>Related record</dt>
-            <dd>Unavailable</dd>
+          <div class="details-placeholder">
+            <h3>{{ item.title }}</h3>
+            <p>{{ item.message }}</p>
           </div>
 
-          <div>
-            <dt>Received</dt>
-            <dd>Unavailable</dd>
+          <dl class="details-grid">
+
+            <div>
+              <dt>Related record</dt>
+              <dd>
+                <a [routerLink]="link(item)">
+                  {{ item.kind === 'listing' ? 'Open listing' : 'Open business profile' }}
+                </a>
+              </dd>
+            </div>
+
+            <div>
+              <dt>Decision</dt>
+              <dd>{{ item.decision }}</dd>
+            </div>
+
+            <div>
+              <dt>Received</dt>
+              <dd>{{ item.createdAt | date: 'medium' }}</dd>
+            </div>
+
+          </dl>
+
+        } @else {
+
+          <div class="details-placeholder">
+
+            <h3>No notification selected</h3>
+
+            <p>Choose a notification to see its details.</p>
+
           </div>
 
-          <div>
-            <dt>Recipient</dt>
-            <dd>Unavailable</dd>
-          </div>
-
-          <div>
-            <dt>Read status</dt>
-            <dd>Unavailable</dd>
-          </div>
-
-        </dl>
-
-        <p class="availability-note">
-          Reading and updating notifications
-          are pending shared API integration.
-        </p>
+        }
 
       </section>
 
@@ -129,9 +167,8 @@
 
         <p class="privacy-notice">
 
-          Only notification records addressed to
-          your account may be displayed.
-          Unauthorized links must not reveal target data.
+          Only updates about your own business profile and listings are shown.
+          Reviewers' internal notes are never shared.
 
         </p>
 

@@ -52,6 +52,11 @@
             <input name="longitude" id="place-longitude" inputmode="decimal" [(ngModel)]="draft.longitude" />
           </label>
 
+          <div class="field wide">
+            <span>Location on the map</span>
+            <sm-map-picker id="place-map" [value]="pinPoint()" (picked)="setPin($event)" />
+          </div>
+
           <label class="field">
             <span>Suggested visit (minutes)</span>
             <input name="visitMinutes" id="place-minutes" inputmode="numeric" [(ngModel)]="draft.visitMinutes" />
@@ -65,12 +70,49 @@
 
         </div>
 
+        <fieldset class="photos" aria-label="Place photos">
+          <legend>Photos travelers see in the app ({{ draft.id ? photos().length : pendingPhotos().length }} of {{ maxPhotos }})</legend>
+
+          <ul class="photo-grid">
+            @if (draft.id) {
+              @for (photo of photos(); track photo.mediaId) {
+                <li class="photo">
+                  <img [src]="photoSrc(photo)" alt="Photo of {{ draft.name }}" loading="lazy" />
+                  <button smButton="outline" type="button" (click)="removePhoto(photo)"
+                          [disabled]="photoBusy()" [attr.aria-label]="'Remove photo ' + (photo.sortOrder + 1)">
+                    Remove
+                  </button>
+                </li>
+              }
+            } @else {
+              @for (photo of pendingPhotos(); track photo.url) {
+                <li class="photo">
+                  <img [src]="photo.url" [alt]="photo.file.name" />
+                  <button smButton="outline" type="button" (click)="removePending(photo)">Remove</button>
+                </li>
+              }
+            }
+          </ul>
+
+          <label class="upload">
+            <span>{{ photoBusy() ? 'Uploading...' : 'Add photos (JPEG, PNG or WebP, up to 5 MB each)' }}</span>
+            <input type="file" id="place-photos" accept="image/jpeg,image/png,image/webp" multiple
+                   [disabled]="photoBusy()" (change)="choosePhotos($event)" />
+          </label>
+          @if (!draft.id && pendingPhotos().length > 0) {
+            <p class="sm-secondary-text">The photos are uploaded when you save the place.</p>
+          }
+          @if (photoError()) {
+            <p class="error" role="alert" id="place-photo-error">{{ photoError() }}</p>
+          }
+        </fieldset>
+
         @if (formError()) {
           <p class="error" role="alert" id="place-error">{{ formError() }}</p>
         }
 
         <div class="actions">
-          <button smButton="primary" type="submit" id="place-save" [disabled]="saving()">
+          <button smButton="primary" type="submit" id="place-save" [disabled]="saving() || photoBusy()">
             {{ saving() ? 'Saving...' : (formError() ? 'Retry save' : 'Save place') }}
           </button>
           <button smButton="outline" type="button" (click)="cancelForm()" [disabled]="saving()">

@@ -45,6 +45,8 @@ interface ProviderListingDetails {
   listingType: string;
   description: string | null;
   locationLabel: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
   priceMin: number | null;
   priceMax: number | null;
   currencyCode: string | null;

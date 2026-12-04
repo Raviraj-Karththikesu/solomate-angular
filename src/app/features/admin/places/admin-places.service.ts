@@ -42,6 +42,13 @@ export interface AdminPlaceWrite {
   readonly hoursSource: string | null;
 }
 
+/** A photo travelers see for the place in the app. */
+export interface PlacePhoto {
+  readonly mediaId: string;
+  readonly url: string;
+  readonly sortOrder: number;
+}
+
 export interface AdminPlaceQuery {
   readonly search: string;
   readonly isActive: boolean | undefined;
@@ -117,6 +124,37 @@ export class AdminPlacesService {
       this.requireAdmin();
 
       return this.http.patch<AdminPlace>(this.url(id, 'status'), { isActive });
+    });
+  }
+
+  /** Public address of a place photo (no sign-in needed, like the place itself). */
+  photoSrc(attractionId: string, mediaId: string): string {
+    return buildApiUrl(this.config, 'v1', 'attractions', attractionId, 'photos', mediaId);
+  }
+
+  photos(id: string) {
+    return defer(() => {
+      this.requireAdmin();
+
+      return this.http.get<readonly PlacePhoto[]>(this.url(id, 'photos'));
+    });
+  }
+
+  addPhoto(id: string, file: File) {
+    return defer(() => {
+      this.requireAdmin();
+      const form = new FormData();
+      form.append('File', file, file.name);
+
+      return this.http.post<PlacePhoto>(this.url(id, 'photos'), form);
+    });
+  }
+
+  removePhoto(id: string, mediaId: string) {
+    return defer(() => {
+      this.requireAdmin();
+
+      return this.http.delete<void>(this.url(id, 'photos', mediaId));
     });
   }
 }
