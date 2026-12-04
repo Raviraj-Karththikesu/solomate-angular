@@ -5,7 +5,7 @@ import { API_CONFIG, buildApiUrl } from '../../../core/config/api.config';
 import { AuthService } from '../../../core/services/auth.service';
 import { ROLES } from '../../../core/models/auth.models';
 import {
-  createListingReview, parseListing, parseListingPage, statusAfter, validateListingQuery,
+  createListingReview, parseListing, parseListingPage, statusAfter, validateListingQuery, validListingId,
   type AdminListing, type AdminListingPage, type AdminListingQuery, type ListingDecision,
 } from './admin-listings.models';
 
@@ -33,6 +33,16 @@ export class AdminListingsService {
         if (result.page !== query.page || result.pageSize !== query.pageSize) throw new Error('Unexpected listing page.');
         return result;
       }));
+    });
+  }
+
+  /** The listing's image as a blob (sent with the admin's token; pending listings are not public). */
+  getImage(listing: AdminListing): Observable<Blob> {
+    return defer(() => {
+      this.requireAdministrator();
+      if (!listing.imageMediaId || !validListingId(listing.imageMediaId)) throw new Error('No listing image.');
+      const url = buildApiUrl(this.config, 'v1', 'admin', 'listings', listing.listingId, 'media', listing.imageMediaId);
+      return this.http.get(url, { responseType: 'blob' });
     });
   }
 

@@ -174,6 +174,16 @@ export class ListingPlaceMedia implements OnInit {
     return latitude != null && longitude != null ? { latitude, longitude } : null;
   });
 
+  /** Where the map starts when there is no pin: the chosen place. */
+  readonly placeFocus = computed<MapPoint | null>(() => {
+    const id = this.selectedPlaceId().toLowerCase();
+    if (!id) return null;
+    const place = this.places().find(p => p.attractionId.toLowerCase() === id);
+    return place && typeof place.latitude === 'number' && typeof place.longitude === 'number'
+      ? { latitude: place.latitude, longitude: place.longitude }
+      : null;
+  });
+
   onPinPicked(point: MapPoint): void {
     this.pendingPin.set(point);
     this.pinMessage.set(null);

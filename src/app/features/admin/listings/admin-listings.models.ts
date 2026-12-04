@@ -12,6 +12,17 @@ export interface AdminListing {
   readonly status: string;
   readonly updatedAt: string;
   readonly version: string;
+  // Details for the reviewer (null when the provider left them empty).
+  readonly listingType?: string | null;
+  readonly description?: string | null;
+  readonly locationLabel?: string | null;
+  readonly attractionName?: string | null;
+  readonly priceMin?: number | null;
+  readonly priceMax?: number | null;
+  readonly currencyCode?: string | null;
+  readonly latitude?: number | null;
+  readonly longitude?: number | null;
+  readonly imageMediaId?: string | null;
 }
 
 export interface AdminListingPage {
@@ -71,7 +82,32 @@ export function parseListing(v: unknown): AdminListing {
       typeof categoryName !== 'string' || typeof status !== 'string' ||
       typeof updatedAt !== 'string' || !Number.isFinite(Date.parse(updatedAt)) ||
       !validListingVersion(version)) throw new Error('Invalid listing record.');
-  return { listingId, title, businessName, categoryName, status, updatedAt, version };
+  return {
+    listingId, title, businessName, categoryName, status, updatedAt, version,
+    listingType: text(v['listingType']),
+    description: text(v['description']),
+    locationLabel: text(v['locationLabel']),
+    attractionName: text(v['attractionName']),
+    priceMin: amount(v['priceMin']),
+    priceMax: amount(v['priceMax']),
+    currencyCode: text(v['currencyCode']),
+    latitude: coordinate(v['latitude'], 90),
+    longitude: coordinate(v['longitude'], 180),
+    imageMediaId: validListingId(v['imageMediaId']) ? v['imageMediaId'] : undefined,
+  };
+}
+
+/** Optional detail fields: anything unexpected is dropped rather than shown. */
+function text(v: unknown): string | undefined {
+  return typeof v === 'string' && v.trim() ? v : undefined;
+}
+
+function amount(v: unknown): number | undefined {
+  return typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : undefined;
+}
+
+function coordinate(v: unknown, limit: number): number | undefined {
+  return typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= limit ? v : undefined;
 }
 
 export function parseListingPage(v: unknown): AdminListingPage {

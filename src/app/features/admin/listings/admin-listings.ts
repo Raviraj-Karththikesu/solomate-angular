@@ -16,6 +16,7 @@ import {
   type AdminListing, type AdminListingPage, type AdminListingStatus, type ListingDecision,
 } from './admin-listings.models';
 import { AdminListingsService } from './admin-listings.service';
+import { MapPicker, type MapPoint } from '../../../shared/components/map-picker/map-picker';
 
 type State =
   | { kind: 'unavailable' | 'loading' }
@@ -32,7 +33,7 @@ const LABELS: Record<ListingDecision, string> = {
 
 @Component({
   selector: 'sm-admin-listings',
-  imports: [DatePipe, FormsModule, Button, EmptyState, ErrorState, LoadingIndicator, ConfirmationDialog],
+  imports: [DatePipe, FormsModule, Button, EmptyState, ErrorState, LoadingIndicator, ConfirmationDialog, MapPicker],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="sm-stack">
@@ -72,7 +73,31 @@ const LABELS: Record<ListingDecision, string> = {
                       <h2>{{ item.title }}</h2>
                       <p class="sm-secondary-text">{{ item.businessName }} · {{ item.categoryName }}</p>
                       <p class="sm-secondary-text">{{ statusLabel(item.status) }} · updated {{ item.updatedAt | date:'dd MMM yyyy, HH:mm':'UTC' }} UTC</p>
+                      <dl class="facts">
+                        @if (item.listingType) { <div><dt>Type</dt><dd>{{ item.listingType }}</dd></div> }
+                        @if (item.attractionName || item.locationLabel) {
+                          <div><dt>Place</dt><dd>{{ item.attractionName ?? item.locationLabel }}@if (item.attractionName && item.locationLabel) { · {{ item.locationLabel }} }</dd></div>
+                        }
+                        @if (price(item); as p) { <div><dt>Price</dt><dd>{{ p }}</dd></div> }
+                      </dl>
+                      @if (item.description) { <p class="description">{{ item.description }}</p> }
                     </div>
+                    @if (viewing() === item.listingId) {
+                      <div class="media">
+                        <figure class="photo">
+                          @if (imageUrl(); as src) {
+                            <img [src]="src" alt="Listing photo uploaded by the provider" />
+                          } @else {
+                            <figcaption class="sm-secondary-text">{{ item.imageMediaId ? imageNote() : 'No photo uploaded.' }}</figcaption>
+                          }
+                        </figure>
+                        @if (point(item); as pt) {
+                          <sm-map-picker class="map" [value]="pt" [readonly]="true" [height]="220" />
+                        } @else {
+                          <p class="sm-secondary-text">No map location set.</p>
+                        }
+                      </div>
+                    }
                     @if (reviewable(item)) {
                       <div class="review">
                         @if (selected()?.listingId === item.listingId) {
@@ -89,6 +114,12 @@ const LABELS: Record<ListingDecision, string> = {
                           <button smButton="outline" type="button" (click)="select(item)">Review</button>
                         }
                       </div>
+                    } @else {
+                      <div class="review">
+                        <button smButton="outline" type="button" (click)="view(viewing() === item.listingId ? null : item)">
+                          {{ viewing() === item.listingId ? 'Hide photo & map' : 'Photo & map' }}
+                        </button>
+                      </div>
                     }
                   </li>
                 }
@@ -102,7 +133,7 @@ const LABELS: Record<ListingDecision, string> = {
       <sm-confirmation-dialog [title]="dialogTitle()" description="Confirm the review decision and the reason you entered." confirmLabel="Confirm" cancelLabel="Cancel"
         [variant]="destructive() ? 'destructive' : 'normal'" [pending]="pending()" (confirm)="confirm()" (cancel)="cancel()" />
     </section>`,
-  styles: `:host{display:block;min-inline-size:0} .listings{list-style:none;margin:0;padding:0;display:grid;gap:var(--sm-space-4)} .item{display:grid;gap:var(--sm-space-3)} h2{margin:0;font-size:1.1rem} p{margin:0} label{display:grid;gap:var(--sm-space-2)} textarea{box-sizing:border-box;width:100%;padding:var(--sm-space-3);font:inherit;color:var(--sm-text);background:var(--sm-surface);border:1px solid var(--sm-border);border-radius:var(--sm-radius-control);resize:vertical} .actions{display:flex;flex-wrap:wrap;gap:var(--sm-space-3);margin-top:var(--sm-space-3)} .field{display:grid;gap:var(--sm-space-2);max-inline-size:20rem}`,
+  styles: `.facts{display:flex;flex-wrap:wrap;gap:var(--sm-space-2) var(--sm-space-5);margin:var(--sm-space-2) 0 0} .facts div{display:flex;gap:var(--sm-space-2)} .facts dt{font-weight:600} .facts dd{margin:0} .description{margin-top:var(--sm-space-2);white-space:pre-line;line-height:1.5} .media{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:var(--sm-space-4)} .photo{margin:0;min-block-size:220px;display:grid;place-items:center;border:1px solid var(--sm-border);border-radius:12px;overflow:hidden;background:var(--sm-surface)} .photo img{inline-size:100%;block-size:220px;object-fit:cover;display:block} :host{display:block;min-inline-size:0} .listings{list-style:none;margin:0;padding:0;display:grid;gap:var(--sm-space-4)} .item{display:grid;gap:var(--sm-space-3)} h2{margin:0;font-size:1.1rem} p{margin:0} label{display:grid;gap:var(--sm-space-2)} textarea{box-sizing:border-box;width:100%;padding:var(--sm-space-3);font:inherit;color:var(--sm-text);background:var(--sm-surface);border:1px solid var(--sm-border);border-radius:var(--sm-radius-control);resize:vertical} .actions{display:flex;flex-wrap:wrap;gap:var(--sm-space-3);margin-top:var(--sm-space-3)} .field{display:grid;gap:var(--sm-space-2);max-inline-size:20rem}`,
 })
 export class AdminListings {
   private readonly auth = inject(AuthService);
@@ -123,6 +154,10 @@ export class AdminListings {
   protected reason = '';
 
   constructor() {
+    this.destroy.onDestroy(() => {
+      const url = this.imageUrl();
+      if (url) URL.revokeObjectURL(url);
+    });
     effect(() => {
       this.auth.state?.();
       this.status();
@@ -138,6 +173,7 @@ export class AdminListings {
     if (this.pending()) return;
     this.read?.unsubscribe();
     this.selected.set(null);
+    this.view(null);
     this.reason = '';
     const session = this.auth.currentState();
     if (!this.isAdmin(session)) { this.state.set({ kind: 'unavailable' }); return; }
@@ -173,6 +209,52 @@ export class AdminListings {
     this.selected.set(item);
     this.reason = '';
     this.outcome.set('');
+    this.view(item);
+  }
+
+  /** Listing whose photo and map are shown (the one under review, or one opened to look at). */
+  protected readonly viewing = signal<string | null>(null);
+
+  protected view(item: AdminListing | null): void {
+    this.viewing.set(item?.listingId ?? null);
+    this.loadImage(item);
+  }
+
+  protected price(item: AdminListing): string | null {
+    const { priceMin: min, priceMax: max } = item;
+    if (min == null && max == null) return null;
+    const currency = item.currencyCode ?? '';
+    const fmt = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+    const range = min != null && max != null && min !== max ? `${fmt(min)} – ${fmt(max)}` : fmt((min ?? max)!);
+    return `${currency} ${range}`.trim();
+  }
+
+  protected point(item: AdminListing): MapPoint | null {
+    return item.latitude != null && item.longitude != null
+      ? { latitude: item.latitude, longitude: item.longitude }
+      : null;
+  }
+
+  /** Object URL of the selected listing's photo (revoked when replaced). */
+  protected readonly imageUrl = signal<string | null>(null);
+  protected readonly imageNote = signal('Loading photo...');
+  private image?: Subscription;
+
+  private loadImage(item: AdminListing | null): void {
+    this.image?.unsubscribe();
+    const old = this.imageUrl();
+    if (old) URL.revokeObjectURL(old);
+    this.imageUrl.set(null);
+    this.imageNote.set('Loading photo...');
+    if (!item?.imageMediaId) return;
+    this.image = this.injector.get(AdminListingsService).getImage(item)
+      .pipe(takeUntilDestroyed(this.destroy))
+      .subscribe({
+        next: blob => {
+          if (this.viewing() === item.listingId) this.imageUrl.set(URL.createObjectURL(blob));
+        },
+        error: () => this.imageNote.set('The photo could not be loaded.'),
+      });
   }
 
   protected open(listing: AdminListing, decision: ListingDecision): void {

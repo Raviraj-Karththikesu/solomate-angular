@@ -1,5 +1,6 @@
 ﻿import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
+import { provideRouter } from '@angular/router';
 
 import {
   provideHttpClient
@@ -37,6 +38,27 @@ describe('Provider dashboard API integration', () => {
 
   const base = 'https://localhost:7120/api';
   const url = `${base}/v1/provider/dashboard/summary`;
+  const listingsUrl = `${base}/v1/provider/listings`;
+  const notificationsUrl = `${base}/v1/provider/notifications`;
+
+  function listing(title: string, status: string, updatedAt: string) {
+    return {
+      listingId: crypto.randomUUID(),
+      providerId: '22222222-2222-4222-8222-222222222222',
+      categoryId: '44444444-4444-4444-8444-444444444444',
+      listingType: 'Food tour',
+      title,
+      description: null,
+      locationLabel: null,
+      priceMin: null,
+      priceMax: null,
+      currencyCode: null,
+      status,
+      version: 'AAAAAAAAB9E=',
+      reviewFeedback: null,
+      updatedAt
+    };
+  }
 
   const session = signal<AuthState>({
     status: 'anonymous'
@@ -111,6 +133,7 @@ describe('Provider dashboard API integration', () => {
 
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideRouter([]),
 
         {
           provide: API_CONFIG,
@@ -164,6 +187,70 @@ describe('Provider dashboard API integration', () => {
 
     expect(root.textContent)
       .toContain('Business status: Approved');
+
+    http().expectOne(
+      request => request.url === listingsUrl
+    ).flush({
+      success: true,
+      data: {
+        items: [
+          listing('Older listing', 'Draft', '2026-11-01T10:00:00Z'),
+          listing('Newest listing', 'Published', '2026-12-01T10:00:00Z')
+        ],
+        page: 1,
+        pageSize: 20,
+        totalCount: 2
+      }
+    });
+
+    http().expectOne(notificationsUrl).flush([
+      {
+        id: 'n1',
+        kind: 'listing',
+        targetId: '33333333-3333-4333-8333-333333333333',
+        title: 'Newest listing',
+        decision: 'Approved',
+        message: 'Looks good',
+        createdAt: '2026-12-02T10:00:00Z'
+      }
+    ]);
+
+    fixture.detectChanges();
+
+    const rows = Array.from(
+      root.querySelectorAll('.listing-row .listing-title')
+    ).map(cell => cell.textContent?.trim());
+
+    expect(rows).toEqual(['Newest listing', 'Older listing']);
+    expect(
+      Array.from(root.querySelectorAll('.status-pill'))
+        .map(pill => pill.textContent?.trim())
+    ).toEqual(['Published', 'Draft']);
+    expect(root.querySelectorAll('.update-item').length).toBe(1);
+    expect(root.querySelectorAll('.action-link').length).toBe(4);
+
+  });
+
+  it('shows a safe message when the listings request fails', () => {
+
+    authenticate();
+
+    const fixture = createDashboard();
+
+    http().expectOne(url).flush({ success: true, data: summary });
+
+    http().expectOne(
+      request => request.url === listingsUrl
+    ).flush({}, { status: 500, statusText: 'Server Error' });
+
+    http().expectOne(notificationsUrl).flush([]);
+
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+
+    expect(root.textContent).toContain('Your listings could not be loaded.');
+    expect(root.textContent).toContain('No review decisions yet.');
 
   });
 
@@ -278,6 +365,11 @@ describe('Provider dashboard API integration', () => {
 
     fixture.detectChanges();
 
+    const pending = [
+      http().expectOne(request => request.url === listingsUrl),
+      http().expectOne(notificationsUrl)
+    ];
+
     session.set({ status: 'anonymous' });
 
     fixture.detectChanges();
@@ -289,6 +381,8 @@ describe('Provider dashboard API integration', () => {
 
     expect(root.textContent)
       .not.toContain('Test heritage business');
+
+    expect(pending.every(request => request.cancelled)).toBe(true);
 
     http().expectNone(() => true);
 

@@ -76,6 +76,7 @@
     </p>
 
     <sm-map-picker [value]="shownPin()"
+                   [focus]="placeFocus()"
                    [height]="260"
                    aria-labelledby="listing-map-label"
                    (picked)="onPinPicked($event)" />

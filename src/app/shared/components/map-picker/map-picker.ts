@@ -10,6 +10,7 @@ import {
   input,
   output,
   signal,
+  untracked,
 } from '@angular/core';
 
 export interface MapPoint {
@@ -87,8 +88,10 @@ function toPoint(x: number, y: number, zoom: number): MapPoint {
     <p class="hint">
       @if (value(); as v) {
         Pin: {{ v.latitude.toFixed(6) }}, {{ v.longitude.toFixed(6) }}
-      } @else {
+      } @else if (!readonly()) {
         Click the map to place the pin.
+      } @else {
+        No location set.
       }
     </p>
   `,
@@ -128,6 +131,10 @@ export class MapPicker {
   /** Current pin, or null when none is set yet. */
   readonly value = input<MapPoint | null>(null);
   readonly height = input(280);
+  /** Where to look when there is no pin yet (e.g. the linked place). */
+  readonly focus = input<MapPoint | null>(null);
+  /** View only: clicking does not move the pin. */
+  readonly readonly = input(false);
   readonly picked = output<MapPoint>();
 
   protected readonly zoom = signal(8);
@@ -162,6 +169,19 @@ export class MapPicker {
       if (v) {
         this.center.set(v);
         if (this.zoom() < 13) this.zoom.set(14);
+      }
+    });
+
+    // With no pin, start at the focus point (re-centres when it changes).
+    let lastFocusKey = '';
+    effect(() => {
+      const f = this.focus();
+      const key = f ? `${f.latitude},${f.longitude}` : '';
+      if (key === lastFocusKey) return;
+      lastFocusKey = key;
+      if (f && !untracked(() => this.value())) {
+        this.center.set(f);
+        if (untracked(() => this.zoom()) < 13) this.zoom.set(14);
       }
     });
   }
@@ -228,7 +248,7 @@ export class MapPicker {
   protected up(event: PointerEvent): void {
     const drag = this.dragging;
     this.dragging = null;
-    if (!drag || drag.moved) return;
+    if (!drag || drag.moved || this.readonly()) return;
 
     const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
     const zoom = this.zoom();

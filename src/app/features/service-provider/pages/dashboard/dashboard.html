@@ -136,11 +136,61 @@
           </thead>
 
           <tbody>
-            <tr>
-              <td colspan="5" class="unavailable">
-                Listing information is currently unavailable.
-              </td>
-            </tr>
+            @switch (recent()?.kind) {
+
+              @case ('loading') {
+                <tr>
+                  <td colspan="5" class="unavailable" role="status">
+                    Loading your listings...
+                  </td>
+                </tr>
+              }
+
+              @case ('ready') {
+                @for (item of recentItems(); track item.listingId) {
+                  <tr class="listing-row">
+                    <td class="listing-title">{{ item.title }}</td>
+                    <td>{{ item.listingType }}</td>
+                    <td>
+                      <span class="status-pill" [attr.data-status]="item.status">
+                        {{ statusLabel(item.status) }}
+                      </span>
+                    </td>
+                    <td>{{ item.updatedAt | date: 'mediumDate' }}</td>
+                    <td>
+                      <a class="row-link"
+                         [routerLink]="['/service-provider/my-listings', item.listingId]">
+                        View
+                      </a>
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="5" class="unavailable">
+                      You have no listings yet.
+                      <a routerLink="/service-provider/my-listings/create">Create your first listing</a>
+                    </td>
+                  </tr>
+                }
+              }
+
+              @case ('error') {
+                <tr>
+                  <td colspan="5" class="unavailable" role="alert">
+                    Your listings could not be loaded.
+                  </td>
+                </tr>
+              }
+
+              @default {
+                <tr>
+                  <td colspan="5" class="unavailable">
+                    Listing information is currently unavailable.
+                  </td>
+                </tr>
+              }
+
+            }
           </tbody>
         </table>
 
@@ -154,9 +204,42 @@
 
         <h2>Admin review updates</h2>
 
-        <p class="unavailable">
-          Review updates are currently unavailable.
-        </p>
+        @switch (updates()?.kind) {
+
+          @case ('loading') {
+            <p class="unavailable" role="status">Loading review updates...</p>
+          }
+
+          @case ('ready') {
+            @if (updateItems().length) {
+              <ul class="update-list">
+                @for (item of updateItems(); track item.id) {
+                  <li>
+                    <a class="update-item" [routerLink]="updateLink(item)">
+                      <span class="update-dot" [attr.data-tone]="updateTone(item.decision)"></span>
+                      <span class="update-text">
+                        <strong>{{ item.title }}</strong>
+                        <span>{{ item.decision }} · {{ item.createdAt | date: 'mediumDate' }}</span>
+                      </span>
+                    </a>
+                  </li>
+                }
+              </ul>
+              <a class="panel-link" routerLink="/service-provider/notifications">All notifications</a>
+            } @else {
+              <p class="unavailable">No review decisions yet.</p>
+            }
+          }
+
+          @case ('error') {
+            <p class="unavailable" role="alert">Review updates could not be loaded.</p>
+          }
+
+          @default {
+            <p class="unavailable">Review updates are currently unavailable.</p>
+          }
+
+        }
 
       </section>
 
@@ -164,10 +247,11 @@
 
         <h2>Quick actions</h2>
 
-        <p class="unavailable">
-          Actions will be available when the
-          corresponding features are ready.
-        </p>
+        <nav class="action-list" aria-label="Quick actions">
+          @for (action of quickActions; track action.link) {
+            <a class="action-link" [routerLink]="action.link">{{ action.label }}</a>
+          }
+        </nav>
 
       </section>
 
@@ -175,8 +259,10 @@
 
   </div>
 
-  <p class="integration-notice" role="status">
-    {{ notice() }}
-  </p>
+  @if (notice()) {
+    <p class="integration-notice" role="status">
+      {{ notice() }}
+    </p>
+  }
 
 </section>
