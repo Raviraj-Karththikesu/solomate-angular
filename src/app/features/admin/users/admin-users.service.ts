@@ -18,6 +18,7 @@ import { ROLES } from '../../../core/models/auth.models';
 import {
   parseUserDetail,
   isValidUserId,
+  createReactivationRequest,
   createSuspensionRequest,
   type AdminUserDetail,
   validateUserQuery,
@@ -165,6 +166,55 @@ export class AdminUsersService {
               user.userId.toLowerCase() ||
             result.role !== 'Traveler' ||
             result.isActive !== false ||
+            result.version === user.version
+          ) {
+            throw new Error('Unexpected account status response.');
+          }
+
+          return result;
+        }),
+      );
+    });
+  }
+
+  /** Gives a suspended traveler access again (needs the server setting that allows it). */
+  reactivateTraveler(
+    user: AdminUserDetail,
+    reason: string,
+  ): Observable<AdminUserDetail> {
+    return defer(() => {
+      const session = this.auth.currentState();
+
+      if (
+        session.status !== 'authenticated' ||
+        session.user.role !== ROLES.administrator
+      ) {
+        throw new Error('Administrator session required.');
+      }
+
+      const request = createReactivationRequest(
+        user,
+        session.user.userId,
+        reason,
+      );
+
+      const url = buildApiUrl(
+        this.config,
+        'v1',
+        'admin',
+        'users',
+        user.userId,
+        'status',
+      );
+
+      return this.http.patch<unknown>(url, request).pipe(
+        map(parseUserDetail),
+        map(result => {
+          if (
+            result.userId.toLowerCase() !==
+              user.userId.toLowerCase() ||
+            result.role !== 'Traveler' ||
+            result.isActive !== true ||
             result.version === user.version
           ) {
             throw new Error('Unexpected account status response.');

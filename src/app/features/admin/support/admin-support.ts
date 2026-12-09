@@ -44,6 +44,8 @@ export class AdminSupport {
   readonly messages = signal<SupportMessage[]>([]);
   readonly error = signal<string | null>(null);
   readonly sending = signal(false);
+  /** Why the last reply failed; stays until the next send or conversation. */
+  readonly sendError = signal<string | null>(null);
   draft = '';
 
   readonly selected = computed(
@@ -66,6 +68,7 @@ export class AdminSupport {
     this.selectedId.set(conversation.connectionId);
     this.messages.set([]);
     this.draft = '';
+    this.sendError.set(null);
     this.loadMessages(conversation.connectionId, true);
   }
 
@@ -78,6 +81,7 @@ export class AdminSupport {
     const text = this.draft.trim();
     if (!id || !text || this.sending()) return;
     this.sending.set(true);
+    this.sendError.set(null);
     this.service
       .reply(id, text)
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -90,7 +94,10 @@ export class AdminSupport {
         },
         error: (e: unknown) => {
           this.sending.set(false);
-          this.error.set(normalizeHttpError(e).title || 'The reply could not be sent.');
+          const failure = normalizeHttpError(e);
+          this.sendError.set(failure.status === 403
+            ? "The reply was not sent. This traveler's account may be suspended; reactivate it in User Management to reply."
+            : 'The reply was not sent. ' + (failure.title || 'Please try again.'));
         },
       });
   }

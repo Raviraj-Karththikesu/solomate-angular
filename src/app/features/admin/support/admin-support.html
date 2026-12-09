@@ -83,6 +83,9 @@
                 {{ sending() ? 'Sending…' : 'Send' }}
               </button>
             </form>
+            @if (sendError(); as problem) {
+              <p class="send-error" role="alert">{{ problem }}</p>
+            }
           } @else {
             <p class="sm-secondary-text hint">Choose a conversation to read and reply.</p>
           }

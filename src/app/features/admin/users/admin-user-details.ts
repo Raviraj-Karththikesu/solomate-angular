@@ -34,6 +34,7 @@ import { StatusBadge } from '../../../shared/components/status-badge/status-badg
 import { ConfirmationDialog } from '../../../shared/components/confirmation-dialog/confirmation-dialog';
 
 import {
+  canReactivateTraveler,
   canSuspendTraveler,
   isValidUserId,
   type AdminUserDetail,
@@ -95,6 +96,9 @@ export class AdminUserDetails {
   protected readonly pending = signal(false);
   protected readonly outcome = signal('');
   protected readonly mutationError = signal<CommonHttpError | null>(null);
+
+  /** Whether the open confirmation reactivates (rather than suspends). */
+  protected readonly dialogReactivates = signal(false);
 
   protected reason = '';
 
@@ -205,8 +209,14 @@ export class AdminUserDetails {
         user.userId.toLowerCase() &&
       !this.pending() &&
       this.mutationError() === null &&
-      canSuspendTraveler(user, session.user.userId)
+      (canSuspendTraveler(user, session.user.userId) ||
+        canReactivateTraveler(user, session.user.userId))
     );
+  }
+
+  /** True when the page offers to give a suspended traveler access again. */
+  protected reactivating(user: AdminUserDetail): boolean {
+    return user.isActive === false;
   }
 
   protected validReason(): boolean {
@@ -239,6 +249,7 @@ export class AdminUserDetails {
       routeId,
     };
 
+    this.dialogReactivates.set(!current.user.isActive);
     dialog.open();
   }
 
@@ -271,12 +282,12 @@ export class AdminUserDetails {
     this.pending.set(true);
     this.outcome.set('');
 
-    this.mutationRequest = this.injector
-      .get(AdminUsersService)
-      .suspendTraveler(
-        confirmation.user,
-        confirmation.reason,
-      )
+    const reactivate = !confirmation.user.isActive;
+    const users = this.injector.get(AdminUsersService);
+
+    this.mutationRequest = (reactivate
+      ? users.reactivateTraveler(confirmation.user, confirmation.reason)
+      : users.suspendTraveler(confirmation.user, confirmation.reason))
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: updated => {
@@ -297,7 +308,9 @@ export class AdminUserDetails {
             user: updated,
           });
 
-          this.outcome.set('Account suspended successfully.');
+          this.outcome.set(reactivate
+            ? 'Account reactivated. The traveler can sign in again.'
+            : 'Account suspended successfully.');
         },
         error: (error: unknown) => {
           if (!this.isCurrent(

@@ -234,11 +234,13 @@ describe('Admin user details and suspension', () => {
     expect(suspendTraveler).not.toHaveBeenCalled();
   });
 
-  it('does not expose suspension for inactive users', async () => {
+  it('offers reactivation instead of suspension for inactive users', async () => {
     await start();
     await respond({ ...user, isActive: false });
 
-    expect(root().querySelector('textarea')).toBeNull();
+    expect(root().querySelector('textarea')).not.toBeNull();
+    expect(root().textContent).toContain('Reactivate account');
+    expect(root().textContent).not.toContain('Suspend account');
   });
 
   it.each(['SystemAdministrator', 'ServiceProvider'] as const)(
@@ -304,7 +306,8 @@ describe('Admin user details and suspension', () => {
       .toContain('Account suspended successfully.');
 
     expect(root().textContent).toContain('Inactive');
-    expect(root().querySelector('textarea')).toBeNull();
+    // The suspended traveler can now be reactivated from the same page.
+    expect(root().textContent).toContain('Reactivate account');
     expect(root().querySelector('dialog')?.open).toBe(false);
   });
 

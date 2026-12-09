@@ -22,7 +22,7 @@ describe('Dashboard response validation', () => {
       expect(parseDashboardSummary({
         success: true,
         data: { totalUsers },
-      })).toEqual({ totalUsers });
+      })).toEqual({ totalUsers, pendingProviders: 0, pendingListings: 0, openReports: 0, suspendedUsers: 0 });
     },
   );
 
@@ -106,6 +106,7 @@ describe('AdminDashboardService', () => {
 
     expect(next).toHaveBeenCalledWith({
       totalUsers: 42,
+      pendingProviders: 0, pendingListings: 0, openReports: 0, suspendedUsers: 0,
     });
   });
 
@@ -160,5 +161,11 @@ describe('AdminDashboardService', () => {
 
     http.expectNone(url);
     expect(error).toHaveBeenCalledOnce();
+  });
+  it('reads the waiting-work counts and ignores bad ones', () => {
+    expect(parseDashboardSummary({
+      success: true,
+      data: { totalUsers: 9, pendingProviders: 2, pendingListings: 3, openReports: -4, suspendedUsers: 'x' },
+    })).toEqual({ totalUsers: 9, pendingProviders: 2, pendingListings: 3, openReports: 0, suspendedUsers: 0 });
   });
 });

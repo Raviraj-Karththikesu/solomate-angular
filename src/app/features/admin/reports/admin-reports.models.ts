@@ -3,7 +3,18 @@ export type ReportStatus = typeof REPORT_STATUSES[number];
 export type ReportDecision = 'Resolved' | 'Dismissed';
 export interface ReportSummary { readonly reportId: string; readonly origin: string; readonly category: string; readonly caseStatus: ReportStatus; readonly createdAt: string; }
 export interface ReportEvidence { readonly evidenceId: string; readonly reportId: string; readonly evidenceType: string; readonly permittedSummary: string | null; }
-export interface AdminReport extends ReportSummary { readonly messageId: string | null; readonly permittedEvidenceSummary: string | null; readonly evidence: readonly ReportEvidence[]; readonly version: string; }
+export interface AdminReport extends ReportSummary { readonly messageId: string | null; readonly permittedEvidenceSummary: string | null; readonly evidence: readonly ReportEvidence[]; readonly version: string;
+  /** Who sent the report and who it is about (absent from older servers). */
+  readonly reporterUserId?: string; readonly reporterName?: string;
+  readonly reportedUserId?: string; readonly reportedUserName?: string; }
+/** An optional person on a report; anything malformed is left out. */
+function person(r: Record<string, unknown>, idKey: string, nameKey: string, idOut: string, nameOut: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  const value = r[idKey], name = r[nameKey];
+  if (typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)) out[idOut] = value;
+  if (typeof name === 'string' && name.trim()) out[nameOut] = name;
+  return out;
+}
 export interface AdminReportQuery { readonly origin?: string; readonly category?: string; readonly caseStatus?: ReportStatus; readonly sort: 'newest' | 'oldest'; readonly page: number; readonly pageSize: number; }
 export interface AdminReportPage { readonly items: readonly ReportSummary[]; readonly totalCount: number; readonly page: number; readonly pageSize: number; }
 export interface ReportStartResult { readonly reportId: string; readonly caseStatus: 'Reviewing'; readonly version: string; }
@@ -34,7 +45,9 @@ export function parseReportDetail(v: unknown): AdminReport {
   const r=record(v), summary=parseReportSummary(r), raw=r['evidence']; if(!Array.isArray(raw)) throw new Error('Invalid evidence.');
   const evidence=raw.map(x=>{const e=record(x); const reportId=id(e['reportId']); if(reportId.toLowerCase()!==summary.reportId.toLowerCase()) throw new Error('Evidence scope mismatch.'); return {evidenceId:id(e['evidenceId']),reportId,evidenceType:str(e['evidenceType']),permittedSummary:nullable(e['permittedSummary'])};});
   if(new Set(evidence.map(e=>e.evidenceId.toLowerCase())).size!==evidence.length) throw new Error('Duplicate evidence.');
-  return {...summary,messageId:r['messageId']===null?null:id(r['messageId']),permittedEvidenceSummary:nullable(r['permittedEvidenceSummary']),evidence,version:version(r['version'])};
+  return {...summary,messageId:r['messageId']===null||r['messageId']===undefined?null:id(r['messageId']),permittedEvidenceSummary:nullable(r['permittedEvidenceSummary']),evidence,version:version(r['version']),
+    ...person(r,'reporterUserId','reporterName','reporterUserId','reporterName'),
+    ...person(r,'reportedUserId','reportedUserName','reportedUserId','reportedUserName')};
 }
 export function createStartReview(r: AdminReport) { if(r.caseStatus!=='Open' || !validReportId(r.reportId)) throw new Error('Invalid review transition.'); return {expectedVersion:version(r.version)}; }
 export function createReportDecision(r: AdminReport, decision: ReportDecision, reason: string) { if(r.caseStatus!=='Reviewing' || !validReportId(r.reportId) || !['Resolved','Dismissed'].includes(decision) || typeof reason!=='string' || !reason.trim() || reason.length>1000) throw new Error('Invalid report decision.'); return {decision,reason:reason.trim(),expectedVersion:version(r.version)}; }

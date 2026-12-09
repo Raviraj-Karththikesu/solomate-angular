@@ -2,8 +2,16 @@ export const AUDIT_ACTIONS = [
   'ReportReviewStarted',
   'ReportResolved',
   'ReportDismissed',
+  'ProviderApproved',
   'ProviderRejected',
   'ProviderChangesRequested',
+  'ListingApproved',
+  'ListingRejected',
+  'ListingChangesRequested',
+  'ATTRACTION_CREATE',
+  'ATTRACTION_UPDATE',
+  'ATTRACTION_ACTIVATE',
+  'ATTRACTION_DEACTIVATE',
   'ServiceCategoryCreated',
   'ServiceCategoryUpdated',
   'ServiceCategoryActivated',
@@ -15,7 +23,9 @@ export const AUDIT_ACTIONS = [
 export const AUDIT_TARGETS = [
   'Report',
   'ProviderProfile',
+  'ProviderListing',
   'ServiceCategory',
+  'Attraction',
   'User',
 ] as const;
 

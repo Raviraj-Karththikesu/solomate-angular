@@ -1,5 +1,19 @@
 export interface DashboardSummary {
   readonly totalUsers: number;
+  /** Work waiting for an admin; 0 when an older server does not send it. */
+  readonly pendingProviders: number;
+  readonly pendingListings: number;
+  readonly openReports: number;
+  readonly suspendedUsers: number;
+}
+
+function count(value: unknown): number {
+  return typeof value === 'number' &&
+    Number.isSafeInteger(value) &&
+    value >= 0 &&
+    value <= 2147483647
+    ? value
+    : 0;
 }
 
 export function parseDashboardSummary(
@@ -33,5 +47,13 @@ export function parseDashboardSummary(
     throw new Error('Invalid dashboard statistics.');
   }
 
-  return { totalUsers };
+  const fields = data as Record<string, unknown>;
+
+  return {
+    totalUsers,
+    pendingProviders: count(fields['pendingProviders']),
+    pendingListings: count(fields['pendingListings']),
+    openReports: count(fields['openReports']),
+    suspendedUsers: count(fields['suspendedUsers']),
+  };
 }
