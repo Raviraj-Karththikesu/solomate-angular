@@ -289,6 +289,17 @@
         Draft created successfully: {{ item.title }}
       </div>
 
+      <section class="place-media-step" aria-labelledby="place-media-heading">
+        <h2 id="place-media-heading">Add the location and photos</h2>
+        <p>
+          Drop a pin where travelers can find you and add photos. Travelers
+          planning a trip nearby see this service on their trip map.
+        </p>
+        <app-listing-place-media
+          [listing]="item"
+          (changed)="onPlaceMediaChanged($event)" />
+      </section>
+
       <a
         class="cancel-link primary-action"
         [routerLink]="[
