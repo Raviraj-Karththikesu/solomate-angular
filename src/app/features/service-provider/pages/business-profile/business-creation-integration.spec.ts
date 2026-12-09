@@ -271,7 +271,7 @@ describe('Business profile creation integration', () => {
       .toBe(providerId);
 
     expect(root.textContent)
-      .toContain('Business draft created successfully');
+      .toContain('Business draft saved');
 
     expect(root.querySelector('#create-business-draft'))
       .toBeNull();

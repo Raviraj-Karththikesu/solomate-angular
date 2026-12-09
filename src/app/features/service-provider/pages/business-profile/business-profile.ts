@@ -859,20 +859,20 @@ export class BusinessProfile {
 
       case 'ready':
         return this.canStartEdit() || this.edit()?.phase === 'editing'
-          ? 'Only permitted business profile fields can be edited. Review submission remains unavailable.'
-          : 'Business profile loaded. Editing and submission remain unavailable.';
+          ? 'Update your business name and description, then submit for review.'
+          : 'Your business profile is shown below.';
 
       case 'not-found':
 
         return this.canEnter()
-          ? 'No business profile was returned. Create your business draft using the permitted fields.'
-          : 'No business profile was returned. Registration is not yet available on this page.';
+          ? 'Enter your business name and a short description, then save the draft.'
+          : 'You have not set up your business yet. Use Business setup to start.';
 
       case 'error':
         return view.message;
 
       default:
-        return 'Profile editing and live provider information are unavailable pending backend integration.';
+        return 'Sign in as a service provider to see your business.';
 
     }
 
@@ -1010,7 +1010,7 @@ export class BusinessProfile {
             phase: 'saved',
             businessName: '',
             description: '',
-            message: 'Business draft created successfully. Review submission remains unavailable.'
+            message: 'Business draft saved. Submit it for review when you are ready.'
 
           });
 

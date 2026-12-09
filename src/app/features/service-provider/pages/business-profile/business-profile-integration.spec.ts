@@ -247,7 +247,7 @@ describe('Business profile API integration', () => {
     const root = fixture.nativeElement as HTMLElement;
 
     expect(root.textContent)
-      .toContain('No business profile was returned');
+      .toContain('You have not set up your business yet');
 
     expect(root.querySelector('button[type="submit"]'))
       .toBeNull();

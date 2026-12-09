@@ -39,7 +39,7 @@
 
 <div class="field-grid">
 
-        <div class="field">
+        <div class="field full-width">
           <label for="business-name">
             Business name
           </label>
@@ -51,21 +51,6 @@
                  [value]="fieldValue('businessName')"
                  (input)="updateBusinessField('businessName', $event)"
                  [placeholder]="canEnter() ? 'Enter business name' : 'Unavailable'">
-        </div>
-
-        <div class="field">
-          <label for="business-category">
-            Business category
-          </label>
-
-          <input id="business-category"
-                 type="text"
-                 readonly
-                 value="Unavailable">
-
-          <small>
-            Business category editing is not available.
-          </small>
         </div>
 
         <div class="field full-width">
@@ -82,47 +67,6 @@
                     (input)="updateBusinessField('description', $event)"
                     [placeholder]="canEnter() ? 'Describe your business (optional)' : 'Unavailable'"></textarea>
 
-        </div>
-
-        <div class="field">
-          <label for="business-location">
-            Public business location
-          </label>
-
-          <input id="business-location"
-                 readonly
-                 value="Unavailable">
-        </div>
-
-        <div class="field">
-          <label for="business-email">
-            Business contact email
-          </label>
-
-          <input id="business-email"
-                 readonly
-                 value="Unavailable">
-        </div>
-
-        <div class="field">
-          <label for="business-phone">
-            Business contact phone
-          </label>
-
-          <input id="business-phone"
-                 readonly
-                 value="Unavailable">
-        </div>
-
-        <div class="field">
-          <label for="account-email">
-            Account email (shared identity)
-          </label>
-
-          <input id="account-email"
-                 class="shared-field"
-                 readonly
-                 value="Unavailable">
         </div>
 
       </div>
@@ -376,15 +320,14 @@
           <div>
             <h3>Administrator review</h3>
             <p>
-              Approved verification policies
-              are required before submission.
+              Submit your business for review once the details are complete.
             </p>
           </div>
 
         </div>
 
         <p class="verification-status">
-          Document verification is currently unavailable.
+          An administrator reviews your business details and approves or asks for changes. You will see the decision in Notifications.
         </p>
 
         @if (canSubmitProfile() || submitBlockedReason() || submitMessage()) {

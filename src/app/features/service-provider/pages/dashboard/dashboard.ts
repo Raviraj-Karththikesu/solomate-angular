@@ -123,6 +123,10 @@ function validSummary(
   );
 }
 
+/** Shown when the provider has no business profile yet (the dashboard returns 404). */
+export const NO_BUSINESS_MESSAGE =
+  'You have not set up your business yet. Set it up to start adding listings.';
+
 function errorMessage(error: unknown): string {
 
   const status =
@@ -140,7 +144,7 @@ function errorMessage(error: unknown): string {
       return 'You do not have access to dashboard data.';
 
     case 404:
-      return 'Business dashboard information is unavailable.';
+      return NO_BUSINESS_MESSAGE;
 
     case 0:
     case 503:
@@ -234,6 +238,12 @@ export class ProviderDashboard {
 
   });
 
+  /** A signed-in provider without a business yet: point them to Business setup. */
+  readonly needsSetup = computed(() => {
+    const view = this.view();
+    return view.kind === 'error' && view.message === NO_BUSINESS_MESSAGE;
+  });
+
   readonly summary = computed(() => {
 
     const view = this.view();
@@ -301,7 +311,7 @@ export class ProviderDashboard {
         return view.message;
 
       default:
-        return 'Live provider data is unavailable pending centralized authentication and backend integration.';
+        return 'Sign in as a service provider to see your dashboard.';
 
     }
 

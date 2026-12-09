@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 
 import { RouterLink } from '@angular/router';
+import { SignOutButton } from '../../../../shared/components/sign-out-button/sign-out-button';
 import { Subscription } from 'rxjs';
 
 import {
@@ -139,7 +140,7 @@ function safeError(error: unknown): SettingsView {
 @Component({
   selector: 'app-account-settings',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, SignOutButton],
   templateUrl: './account-settings.html',
   styleUrl: './account-settings.scss'
 })

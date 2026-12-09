@@ -78,13 +78,13 @@ describe('AccountSettings', () => {
       .toBe('Not verified');
   });
 
-  it('preserves unavailable actions and navigation', () => {
+  it('offers sign out and keeps navigation', () => {
     const fixture = TestBed.createComponent(AccountSettings);
     fixture.detectChanges();
 
     const root = fixture.nativeElement as HTMLElement;
 
-    expect(root.querySelectorAll('button').length).toBe(0);
+    expect([...root.querySelectorAll('button')].map(b => b.textContent?.trim())).toEqual(['Sign out']);
     expect(root.querySelector('.action-link')).not.toBeNull();
     expect(root.querySelector('.back-link')).not.toBeNull();
   });

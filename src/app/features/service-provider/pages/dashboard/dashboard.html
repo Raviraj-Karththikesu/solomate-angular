@@ -46,9 +46,17 @@
           <p>{{ data.businessName }}</p>
           <p>Business status: {{ data.profileStatus }}</p>
 
+        } @else if (needsSetup()) {
+
+          <p>Not set up yet</p>
+          <a class="setup-link"
+             routerLink="/service-provider/business-profile/setup">
+            Set up your business
+          </a>
+
         } @else {
 
-          <p>Business information unavailable</p>
+          <p>Business information could not be loaded.</p>
 
         }
       </div>
