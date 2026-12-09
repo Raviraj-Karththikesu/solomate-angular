@@ -34,7 +34,12 @@ type Confirmation = { provider: AdminProvider; decision: ProviderDecision; reaso
             </section>
           }
           @case ('ready') {
-            <section class="sm-card"><h2>{{ s.provider.businessName }}</h2><dl><div><dt>Provider ID</dt><dd>{{ s.provider.providerId }}</dd></div><div><dt>Status</dt><dd>{{ statusLabel(s.provider.status) }}</dd></div><div><dt>Last updated (UTC)</dt><dd>{{ s.provider.updatedAt | date:'dd MMM yyyy, HH:mm':'UTC' }}</dd></div></dl></section>
+            <section class="sm-card"><h2>{{ s.provider.businessName }}</h2><dl><div><dt>Provider ID</dt><dd>{{ s.provider.providerId }}</dd></div><div><dt>Status</dt><dd>{{ statusLabel(s.provider.status) }}</dd></div><div><dt>Last updated (UTC)</dt><dd>{{ s.provider.updatedAt | date:'dd MMM yyyy, HH:mm':'UTC' }}</dd></div>
+              <div><dt>Category</dt><dd>{{ s.provider.categoryName ?? 'Not given' }}</dd></div>
+              <div><dt>Location</dt><dd>{{ s.provider.locationLabel ?? 'Not given' }}</dd></div>
+              <div><dt>Contact email</dt><dd>{{ s.provider.contactEmail ?? 'Not given' }}</dd></div>
+              <div><dt>Contact phone</dt><dd>{{ s.provider.contactPhone ?? 'Not given' }}</dd></div></dl>
+              @if (s.provider.description) { <h3>Description</h3><p class="provider-description">{{ s.provider.description }}</p> }</section>
             @if (outcome()) { <p role="status" class="sm-card">{{ outcome() }}</p> }
             @if (eligible(s.provider) || pending()) {
               <section class="sm-card sm-stack"><h2>Provider review</h2><p class="sm-secondary-text">Approve this provider, request changes, or reject it. Approved providers can create and submit listings.</p>

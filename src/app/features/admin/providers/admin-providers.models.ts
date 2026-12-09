@@ -9,7 +9,16 @@ export interface AdminProvider {
   readonly status: ProviderStatus;
   readonly updatedAt: string;
   readonly version: string;
+  /** Business details the provider entered (present when given). */
+  readonly description?: string;
+  readonly categoryName?: string;
+  readonly locationLabel?: string;
+  readonly contactEmail?: string;
+  readonly contactPhone?: string;
 }
+const DETAIL_KEYS = [
+  'description', 'categoryName', 'locationLabel', 'contactEmail', 'contactPhone',
+] as const;
 export interface AdminProviderQuery {
   readonly search?: string;
   readonly status?: ProviderStatus;
@@ -63,7 +72,12 @@ export function parseProvider(v: unknown): AdminProvider {
   if (!validProviderId(providerId) || typeof businessName !== 'string' ||
       !status(state) || typeof updatedAt !== 'string' || !Number.isFinite(Date.parse(updatedAt)) ||
       !validProviderVersion(version)) throw new Error('Invalid provider record.');
-  return { providerId, businessName, status: state, updatedAt, version };
+  const details: Partial<Record<typeof DETAIL_KEYS[number], string>> = {};
+  for (const key of DETAIL_KEYS) {
+    const value = v[key];
+    if (typeof value === 'string' && value.trim()) details[key] = value;
+  }
+  return { providerId, businessName, status: state, updatedAt, version, ...details };
 }
 export function parseProviderPage(v: unknown): AdminProviderPage {
   if (!record(v)) throw new Error('Invalid provider page.');

@@ -1,3 +1,5 @@
+import { of } from 'rxjs';
+import { ProviderCategoryService } from '../../services/provider-category.service';
 import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { provideRouter } from '@angular/router';
@@ -172,6 +174,11 @@ describe('Business profile PATCH UI integration', () => {
 
         provideHttpClient(),
         provideHttpClientTesting(),
+        // The business category list is not under test here.
+        {
+          provide: ProviderCategoryService,
+          useValue: { getActiveCategories: () => of([]) }
+        },
 
         {
           provide: API_CONFIG,

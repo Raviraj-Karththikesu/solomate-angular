@@ -69,6 +69,75 @@
 
         </div>
 
+        <div class="field">
+          <label for="business-category">
+            Business category
+          </label>
+
+          @if (canEnter() || canEditField('categoryId')) {
+            <select id="business-category"
+                    [value]="fieldValue('categoryId')"
+                    (change)="updateBusinessField('categoryId', $event)">
+              <option value="">Choose a category (optional)</option>
+              @for (category of categories(); track category.categoryId) {
+                <option [value]="category.categoryId"
+                        [selected]="category.categoryId === fieldValue('categoryId')">
+                  {{ category.name }}
+                </option>
+              }
+            </select>
+          } @else {
+            <input id="business-category"
+                   type="text"
+                   readonly
+                   [value]="categoryLabel() || 'Not set'">
+          }
+        </div>
+
+        <div class="field">
+          <label for="business-location">
+            Public business location
+          </label>
+
+          <input id="business-location"
+                 type="text"
+                 maxlength="200"
+                 [readOnly]="!canEnter() && !canEditField('locationLabel')"
+                 [value]="fieldValue('locationLabel')"
+                 (input)="updateBusinessField('locationLabel', $event)"
+                 placeholder="e.g. Peradeniya Road, Kandy">
+        </div>
+
+        <div class="field">
+          <label for="business-email">
+            Business contact email
+          </label>
+
+          <input id="business-email"
+                 type="email"
+                 maxlength="256"
+                 autocomplete="email"
+                 [readOnly]="!canEnter() && !canEditField('contactEmail')"
+                 [value]="fieldValue('contactEmail')"
+                 (input)="updateBusinessField('contactEmail', $event)"
+                 placeholder="bookings@yourbusiness.lk">
+        </div>
+
+        <div class="field">
+          <label for="business-phone">
+            Business contact phone
+          </label>
+
+          <input id="business-phone"
+                 type="tel"
+                 maxlength="30"
+                 autocomplete="tel"
+                 [readOnly]="!canEnter() && !canEditField('contactPhone')"
+                 [value]="fieldValue('contactPhone')"
+                 (input)="updateBusinessField('contactPhone', $event)"
+                 placeholder="+94 77 123 4567">
+        </div>
+
       </div>
 
       @if (creation()?.phase === 'editing' ||
@@ -86,6 +155,10 @@
             : 'Save business draft' }}
 
         </button>
+
+        @for (error of creationDetailErrors(); track error) {
+          <p class="integration-notice" role="alert">{{ error }}</p>
+        }
 
       }
 

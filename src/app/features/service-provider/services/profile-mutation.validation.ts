@@ -1,5 +1,6 @@
 ﻿import type {
   CreateProviderProfileRequest,
+  ProviderBusinessDetails,
   UpdateProviderProfileRequest
 } from '../models/provider-profile.model';
 
@@ -15,6 +16,67 @@ function validText(
   return typeof value === 'string' &&
     value.trim().length > 0 &&
     value.length <= maximum;
+
+}
+
+const GUID =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Same rules as the API: optional, trimmed, blank clears. */
+export function validateBusinessDetails(
+  details: ProviderBusinessDetails
+): string[] {
+
+  const errors: string[] = [];
+
+  if (
+    details.categoryId !== undefined &&
+    details.categoryId !== null &&
+    (!GUID.test(details.categoryId) ||
+      details.categoryId === '00000000-0000-0000-0000-000000000000')
+  ) {
+    errors.push('Choose a business category from the list.');
+  }
+
+  const location = details.locationLabel?.trim() ?? '';
+  if (location.length > 200) {
+    errors.push('Location must not exceed 200 characters.');
+  }
+
+  const email = details.contactEmail?.trim() ?? '';
+  if (email && (email.length > 256 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
+    errors.push('Enter a valid business contact email.');
+  }
+
+  const phone = details.contactPhone?.trim() ?? '';
+  if (phone) {
+    const digits = phone.replace(/[^0-9]/g, '').length;
+    if (!/^\+?[0-9 ()-]{7,30}$/.test(phone) || digits < 7 || digits > 15) {
+      errors.push('Enter a contact phone with 7 to 15 digits (a leading + is allowed).');
+    }
+  }
+
+  return errors;
+
+}
+
+function detailsBody(details: ProviderBusinessDetails): ProviderBusinessDetails {
+
+  return {
+    ...(details.categoryId !== undefined ? { categoryId: details.categoryId } : {}),
+    ...(details.locationLabel !== undefined ? { locationLabel: details.locationLabel } : {}),
+    ...(details.contactEmail !== undefined ? { contactEmail: details.contactEmail } : {}),
+    ...(details.contactPhone !== undefined ? { contactPhone: details.contactPhone } : {})
+  };
+
+}
+
+function hasDetails(details: ProviderBusinessDetails): boolean {
+
+  return details.categoryId !== undefined ||
+    details.locationLabel !== undefined ||
+    details.contactEmail !== undefined ||
+    details.contactPhone !== undefined;
 
 }
 
@@ -51,6 +113,8 @@ export function validateCreateProfile(
 
   }
 
+  errors.push(...validateBusinessDetails(request));
+
   return errors;
 
 }
@@ -65,7 +129,9 @@ export function buildCreateProfileBody(
 
     ...(request.description !== undefined
       ? { description: request.description }
-      : {})
+      : {}),
+
+    ...detailsBody(request)
 
   };
 
@@ -93,7 +159,8 @@ export function validateUpdateProfile(
 
   if (
     request.businessName === undefined &&
-    request.description === undefined
+    request.description === undefined &&
+    !hasDetails(request)
   ) {
 
     errors.push('No profile changes were supplied.');
@@ -120,6 +187,8 @@ export function validateUpdateProfile(
 
   }
 
+  errors.push(...validateBusinessDetails(request));
+
   return errors;
 
 }
@@ -138,7 +207,9 @@ export function buildUpdateProfileBody(
 
     ...(request.description !== undefined
       ? { description: request.description }
-      : {})
+      : {}),
+
+    ...detailsBody(request)
 
   };
 
