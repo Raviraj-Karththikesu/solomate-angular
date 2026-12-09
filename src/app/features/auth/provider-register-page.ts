@@ -9,6 +9,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { normalizeHttpError } from '../../core/services/http-error';
 
 interface OtpChallenge {
+  readonly usesEmailLink?: boolean;
   readonly challengeId: string;
   readonly destinationMasked: string;
 }
@@ -62,6 +63,12 @@ interface OtpChallenge {
               {{ busy() ? 'Creating account…' : 'Create account' }}
             </button>
           </form>
+        } @else if (challenge()?.usesEmailLink) {
+          <h1 id="register-heading">Check your email</h1>
+          <p class="lead">Open the link sent to <strong>{{ challenge()?.destinationMasked }}</strong>, confirm your email, then return here to sign in.</p>
+          @if (error()) { <p class="sm-field-error" role="alert">{{ error() }}</p> }
+          @if (notice()) { <p class="notice" role="status">{{ notice() }}</p> }
+          <button class="sm-button sm-button--outline" type="button" (click)="resend()" [disabled]="busy()">Resend link</button>
         } @else {
           <h1 id="register-heading">Verify your email</h1>
           <p class="lead">
@@ -226,7 +233,7 @@ export class ProviderRegisterPage {
     });
     if (next) {
       this.challenge.set(next);
-      this.notice.set('A new code is on its way.');
+      this.notice.set(next.usesEmailLink ? 'Check your email for the latest link.' : 'A new code is on its way.');
     }
   }
 
