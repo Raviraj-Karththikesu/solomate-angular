@@ -297,3 +297,66 @@ describe('common authentication foundation', () => {
     expect(decide(roleGuard, {})).toBe('/access-denied');
   });
 });
+
+describe('session kept across a reload of the same tab', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(instant);
+    sessionStorage.clear();
+  });
+  afterEach(() => {
+    TestBed.resetTestingModule();
+    vi.useRealTimers();
+    sessionStorage.clear();
+  });
+
+  it('saves the sign-in and a new page load reuses it without a request', async () => {
+    const first = setup(dto(ROLES.provider));
+    await first.service.login(credentials);
+    expect(sessionStorage.getItem('solomate.session')).toContain(userId);
+
+    const saved = sessionStorage.getItem('solomate.session');
+    TestBed.resetTestingModule();
+    sessionStorage.setItem('solomate.session', saved!);
+
+    const reloaded = setup();
+    await reloaded.service.restore();
+    const state = reloaded.service.currentState();
+    expect(state.status === 'authenticated' && state.user.role).toBe(ROLES.provider);
+    expect(reloaded.transport.refresh).not.toHaveBeenCalled();
+  });
+
+  it('refreshes once when the saved access token has expired', async () => {
+    sessionStorage.setItem('solomate.session', JSON.stringify(dto(ROLES.provider)));
+    vi.setSystemTime(instant + 901 * 1000);
+    const { service, transport } = setup(dto(ROLES.provider));
+    transport.refresh.mockResolvedValue({ ok: true, value: dto(ROLES.provider, true) });
+    // The rotated token from the mock is only valid until +905 s.
+    await service.restore();
+    expect(transport.refresh).toHaveBeenCalledWith({ refreshToken: 'a'.repeat(43) });
+    expect(service.currentState().status).toBe('authenticated');
+  });
+
+  it('drops a saved session the server no longer accepts', async () => {
+    sessionStorage.setItem('solomate.session', JSON.stringify(dto(ROLES.provider)));
+    vi.setSystemTime(instant + 901 * 1000);
+    const { service, transport } = setup();
+    transport.refresh.mockResolvedValue({ ok: false, reason: 'unauthorized' } as never);
+    await service.restore();
+    expect(service.currentState().status).toBe('anonymous');
+    expect(sessionStorage.getItem('solomate.session')).toBeNull();
+  });
+
+  it('ignores damaged saved data and signing out removes it', async () => {
+    sessionStorage.setItem('solomate.session', '{not json');
+    const broken = setup();
+    await broken.service.restore();
+    expect(broken.service.currentState().status).toBe('anonymous');
+    expect(broken.transport.refresh).not.toHaveBeenCalled();
+
+    await broken.service.login(credentials);
+    expect(sessionStorage.getItem('solomate.session')).not.toBeNull();
+    await broken.service.logout();
+    expect(sessionStorage.getItem('solomate.session')).toBeNull();
+  });
+});
