@@ -36,6 +36,11 @@ export const adminRoutes: Routes = [
         loadComponent: () => import('./listings/admin-listings').then(m => m.AdminListings),
       },
       {
+        path: 'support',
+        title: 'Support Chat | SoloMate',
+        loadComponent: () => import('./support/admin-support').then(m => m.AdminSupport),
+      },
+      {
         path: 'reports/:id',
         title: 'Report Details | SoloMate',
         loadComponent: () =>

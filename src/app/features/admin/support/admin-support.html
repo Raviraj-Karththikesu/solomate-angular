@@ -1,0 +1,95 @@
+<section class="sm-stack">
+  <header class="sm-section-header">
+    <h1 class="sm-section-heading">Support Chat</h1>
+    <p class="sm-secondary-text">
+      Messages travelers send from Profile → Report and Support. Replies are sent as
+      “SoloMate Support”.
+    </p>
+  </header>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  @if (conversations(); as list) {
+    @if (list.length === 0) {
+      <sm-empty-state
+        title="No support messages yet"
+        description="When a traveler writes from the app, the conversation appears here."
+      />
+    } @else {
+      <div class="support">
+        <nav class="sm-card inbox" aria-label="Support conversations">
+          @for (c of list; track c.connectionId) {
+            <button
+              type="button"
+              class="conversation"
+              [class.active]="c.connectionId === selectedId()"
+              [attr.aria-current]="c.connectionId === selectedId() ? 'true' : null"
+              (click)="open(c)"
+            >
+              <span class="avatar" aria-hidden="true">{{ c.fullName.charAt(0) }}</span>
+              <span class="summary">
+                <span class="name">{{ c.fullName }}</span>
+                <span class="preview">{{ c.lastMessage || 'No messages yet' }}</span>
+              </span>
+              <span class="meta">
+                @if (c.lastMessageAt) {
+                  <span class="time">{{ c.lastMessageAt | date: 'MMM d, HH:mm' }}</span>
+                }
+                @if (c.unreadCount > 0) {
+                  <span class="unread" [attr.aria-label]="c.unreadCount + ' unread'">{{ c.unreadCount }}</span>
+                }
+              </span>
+            </button>
+          }
+        </nav>
+
+        <section class="sm-card chat" aria-label="Conversation">
+          @if (selected(); as current) {
+            <header class="chat-header">
+              <span class="avatar" aria-hidden="true">{{ current.fullName.charAt(0) }}</span>
+              <h2>{{ current.fullName }}</h2>
+            </header>
+
+            <div class="thread" #thread>
+              @for (m of messages(); track m.messageId) {
+                <div class="bubble" [class.mine]="!isTraveler(m)">
+                  @if (m.isDeleted) {
+                    <em>This message was deleted.</em>
+                  } @else if (m.text) {
+                    <span class="text">{{ m.text }}</span>
+                  } @else {
+                    <em>{{ m.kind }} message (open the app to view)</em>
+                  }
+                  <span class="stamp">{{ m.sentAt | date: 'MMM d, HH:mm' }}</span>
+                </div>
+              } @empty {
+                <p class="sm-secondary-text hint">No messages in this conversation yet.</p>
+              }
+            </div>
+
+            <form class="composer" (ngSubmit)="send()">
+              <textarea
+                name="draft"
+                rows="2"
+                maxlength="2000"
+                placeholder="Write a reply… (Enter to send, Shift+Enter for a new line)"
+                aria-label="Reply"
+                [(ngModel)]="draft"
+                (keydown)="onKey($event)"
+              ></textarea>
+              <button smButton="primary" type="submit" [disabled]="sending() || !draft.trim()">
+                {{ sending() ? 'Sending…' : 'Send' }}
+              </button>
+            </form>
+          } @else {
+            <p class="sm-secondary-text hint">Choose a conversation to read and reply.</p>
+          }
+        </section>
+      </div>
+    }
+  } @else {
+    <sm-loading-indicator presentation="section" text="Loading support conversations…" />
+  }
+</section>
