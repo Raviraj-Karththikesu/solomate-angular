@@ -80,6 +80,10 @@ export const HOME_BY_ROLE = {
             <p class="sm-field-error" role="alert">{{ error() }}</p>
           }
 
+          <p class="forgot">
+            <a [routerLink]="forgotPath">Forgot password?</a>
+          </p>
+
           <button class="sm-button" type="submit" [disabled]="busy()">
             {{ busy() ? 'Signing in…' : 'Sign in' }}
           </button>
@@ -141,6 +145,10 @@ export const HOME_BY_ROLE = {
       text-align: center;
       text-decoration: none;
     }
+    .forgot {
+      margin: 0;
+      text-align: right;
+    }
     .switch {
       margin: 16px 0 0;
       text-align: center;
@@ -155,6 +163,10 @@ export class LoginPage {
   readonly #router = inject(Router);
   readonly portalRole = (inject(ActivatedRoute).snapshot.data['portal'] ?? null) as Portal | null;
   readonly portal = this.portalRole ? PORTALS[this.portalRole] : null;
+  readonly forgotPath =
+    this.portalRole === 'SERVICE_PROVIDER' ? '/service-provider/forgot-password'
+    : this.portalRole === 'SYSTEM_ADMINISTRATOR' ? '/admin/forgot-password'
+    : '/forgot-password';
 
   email = '';
   password = '';

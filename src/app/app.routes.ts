@@ -43,6 +43,32 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'forgot-password',
+    title: 'Reset password | SoloMate',
+    loadComponent: () =>
+      import('./features/auth/forgot-password-page').then(
+        (module) => module.ForgotPasswordPage,
+      ),
+  },
+  {
+    path: 'admin/forgot-password',
+    title: 'Reset administrator password | SoloMate',
+    data: { portal: ROLES.administrator },
+    loadComponent: () =>
+      import('./features/auth/forgot-password-page').then(
+        (module) => module.ForgotPasswordPage,
+      ),
+  },
+  {
+    path: 'service-provider/forgot-password',
+    title: 'Reset service provider password | SoloMate',
+    data: { portal: ROLES.provider },
+    loadComponent: () =>
+      import('./features/auth/forgot-password-page').then(
+        (module) => module.ForgotPasswordPage,
+      ),
+  },
+  {
     path: 'access-denied',
     component: RouteStatus,
     title: 'Access denied | SoloMate',
