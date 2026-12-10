@@ -18,6 +18,16 @@ export interface AdminPlace {
   readonly defaultVisitMinutes: number | null;
   readonly hoursSource: string | null;
   readonly isActive: boolean;
+  /** Interest tags; older servers do not send them. */
+  readonly interests?: readonly AdminInterest[];
+  /** Photos travelers see; older servers do not send it. */
+  readonly photoCount?: number;
+}
+
+/** An interest travelers filter places by in Trip Planning. */
+export interface AdminInterest {
+  readonly interestId: string;
+  readonly name: string;
 }
 
 export interface AdminPlacePage {
@@ -40,6 +50,7 @@ export interface AdminPlaceWrite {
   readonly longitude: number;
   readonly defaultVisitMinutes: number | null;
   readonly hoursSource: string | null;
+  readonly interestIds: readonly string[];
 }
 
 /** A photo travelers see for the place in the app. */
@@ -52,6 +63,9 @@ export interface PlacePhoto {
 export interface AdminPlaceQuery {
   readonly search: string;
   readonly isActive: boolean | undefined;
+  readonly interestId?: string;
+  /** 'interests' or 'photos': only places still missing them. */
+  readonly missing?: 'interests' | 'photos';
   readonly page: number;
   readonly pageSize: number;
 }
@@ -90,6 +104,14 @@ export class AdminPlacesService {
       if (query.isActive !== undefined) {
         params = params.set('isActive', query.isActive);
       }
+      if (query.interestId) {
+        params = params.set('interestId', query.interestId);
+      }
+      if (query.missing === 'interests') {
+        params = params.set('missingInterests', true);
+      } else if (query.missing === 'photos') {
+        params = params.set('missingPhotos', true);
+      }
 
       return this.http.get<AdminPlacePage>(this.url(), { params });
     });
@@ -100,6 +122,14 @@ export class AdminPlacesService {
       this.requireAdmin();
 
       return this.http.get<readonly AdminDistrict[]>(this.url('districts'));
+    });
+  }
+
+  interests() {
+    return defer(() => {
+      this.requireAdmin();
+
+      return this.http.get<readonly AdminInterest[]>(this.url('interests'));
     });
   }
 

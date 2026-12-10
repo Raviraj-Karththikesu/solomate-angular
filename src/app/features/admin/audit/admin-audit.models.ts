@@ -18,6 +18,7 @@ export const AUDIT_ACTIONS = [
   'ServiceCategoryDeactivated',
   'UserSuspended',
   'UserReactivated',
+  'AnnouncementSent',
 ] as const;
 
 export const AUDIT_TARGETS = [
@@ -27,6 +28,7 @@ export const AUDIT_TARGETS = [
   'ServiceCategory',
   'Attraction',
   'User',
+  'Announcement',
 ] as const;
 
 export const AUDIT_SORT_FIELDS = [

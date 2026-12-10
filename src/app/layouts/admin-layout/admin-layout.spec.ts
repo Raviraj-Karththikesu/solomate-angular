@@ -34,7 +34,7 @@ describe('Admin layout and feature routing (isolated)', () => {
 
   it('does not expose unfinished sections as clickable links', async () => {
     const el = await setup();
-    expect(el.querySelectorAll('nav a')).toHaveLength(9);
+    expect(el.querySelectorAll('nav a')).toHaveLength(11);
     expect(el.querySelectorAll('.pending-list li')).toHaveLength(0);
   });
 

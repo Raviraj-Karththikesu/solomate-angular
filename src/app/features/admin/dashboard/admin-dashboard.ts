@@ -133,6 +133,45 @@ type DashboardState =
                 </button>
               </div>
             </article>
+
+            @if (current.summary.details; as d) {
+              <h2 class="group-title">Help Me</h2>
+              <div class="tiles" id="dashboard-help">
+                <a class="sm-card tile" routerLink="/admin/help" [class.alert]="d.helpRequestsWaitingTooLong > 0">
+                  <span class="tile-value">{{ d.activeHelpRequests }}</span>
+                  <span>Active help requests</span>
+                  @if (d.helpRequestsWaitingTooLong > 0) {
+                    <span class="tile-note">{{ d.helpRequestsWaitingTooLong }} still without a helper after 5 min</span>
+                  }
+                </a>
+              </div>
+
+              <h2 class="group-title">Places</h2>
+              <div class="tiles">
+                <a class="sm-card tile" routerLink="/admin/places">
+                  <span class="tile-value">{{ d.activePlaces }}</span><span>Active places</span>
+                </a>
+                <a class="sm-card tile" routerLink="/admin/places" [class.warn]="d.activePlacesWithoutPhotos > 0">
+                  <span class="tile-value">{{ d.activePlacesWithoutPhotos }}</span><span>Places without photos</span>
+                </a>
+                <a class="sm-card tile" routerLink="/admin/places" [class.warn]="d.activePlacesWithoutInterests > 0">
+                  <span class="tile-value">{{ d.activePlacesWithoutInterests }}</span><span>Places without interests</span>
+                </a>
+              </div>
+
+              <h2 class="group-title">People and trips</h2>
+              <div class="tiles">
+                <a class="sm-card tile" routerLink="/admin/users">
+                  <span class="tile-value">{{ d.travelers }}</span><span>Travelers</span>
+                </a>
+                <a class="sm-card tile" routerLink="/admin/providers">
+                  <span class="tile-value">{{ d.serviceProviders }}</span><span>Service providers</span>
+                </a>
+                <div class="sm-card tile">
+                  <span class="tile-value">{{ d.tripsCreatedLast7Days }}</span><span>Trips planned in the last 7 days</span>
+                </div>
+              </div>
+            }
           }
         }
       }
@@ -210,6 +249,47 @@ type DashboardState =
     .metric-actions {
       display: flex;
       flex-wrap: wrap;
+    }
+
+    .group-title {
+      font-size: var(--sm-type-h5);
+      margin-block-start: var(--sm-space-4);
+    }
+
+    .tiles {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+      gap: var(--sm-space-3);
+    }
+
+    .tile {
+      display: grid;
+      gap: var(--sm-space-1, 0.25rem);
+      color: inherit;
+      text-decoration: none;
+    }
+
+    a.tile:hover {
+      border-color: var(--sm-action);
+    }
+
+    .tile-value {
+      font-size: var(--sm-type-h3, 1.75rem);
+      font-weight: var(--sm-weight-heading);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tile.warn {
+      border-inline-start: 4px solid #c77700;
+    }
+
+    .tile.alert {
+      border-inline-start: 4px solid #b3261e;
+    }
+
+    .tile-note {
+      color: #b3261e;
+      font-size: 0.85rem;
     }
   `,
 })
