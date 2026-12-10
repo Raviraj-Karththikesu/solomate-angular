@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { PasswordToggle } from '../../shared/directives/password-toggle';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ROLES } from '../../core/models/auth.models';
 import { AuthService } from '../../core/services/auth.service';
@@ -26,7 +27,7 @@ export const HOME_BY_ROLE = {
 
 @Component({
   selector: 'sm-login-page',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, PasswordToggle],
   template: `
     <main class="login sm-theme">
       <section class="panel" aria-labelledby="login-heading">
@@ -66,7 +67,7 @@ export const HOME_BY_ROLE = {
             <input
               id="login-password"
               class="sm-control"
-              type="password"
+              type="password" smPasswordToggle
               name="password"
               autocomplete="current-password"
               required
