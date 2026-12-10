@@ -15,7 +15,7 @@ import { API_CONFIG, buildApiUrl } from '../../../../core/config/api.config';
 /** One review update for the signed-in provider (newest first from the server). */
 export interface ProviderNotification {
   readonly id: string;
-  readonly kind: 'profile' | 'listing';
+  readonly kind: 'profile' | 'listing' | 'message';
   readonly targetId: string;
   readonly title: string;
   readonly decision: string;
@@ -86,13 +86,20 @@ export class ProviderNotifications implements OnInit {
 
   /** Where the related record can be opened in the portal. */
   protected link(item: ProviderNotification): string {
+    if (item.kind === 'message') return `/service-provider/messages/${item.targetId}`;
     return item.kind === 'listing'
       ? `/service-provider/my-listings/${item.targetId}`
       : '/service-provider/business-profile';
   }
 
-  protected tone(decision: string): 'good' | 'warn' | 'bad' {
+  protected linkLabel(item: ProviderNotification): string {
+    if (item.kind === 'message') return 'Open conversation';
+    return item.kind === 'listing' ? 'Open listing' : 'Open business profile';
+  }
+
+  protected tone(decision: string): 'good' | 'warn' | 'bad' | 'info' {
     const d = decision.toLowerCase();
+    if (d === 'message') return 'info';
     if (d.includes('approv')) return 'good';
     if (d.includes('change')) return 'warn';
     return 'bad';

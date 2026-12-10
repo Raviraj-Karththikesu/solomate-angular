@@ -1,0 +1,217 @@
+<section class="messages-page">
+
+  <header class="hero-banner">
+    <div class="hero-content">
+      <span class="eyebrow">SOLOMATE - SERVICE PROVIDER</span>
+      <h1>Messages</h1>
+      <p>Travelers who contacted you from your Local Lens services. Reply, share photos, documents and locations, or ask for the details you need.</p>
+    </div>
+  </header>
+
+  <div class="chat-grid" [class.has-selection]="selectedId() !== null">
+
+    <section class="panel inbox" aria-labelledby="inbox-heading">
+      <h2 id="inbox-heading">Conversations</h2>
+
+      @if (listLoading()) {
+        <p class="status" role="status">Loading conversations...</p>
+      } @else if (listFailed()) {
+        <div class="empty" role="alert">
+          <h3>Conversations could not be loaded</h3>
+          <button type="button" class="sm-button" id="messages-retry" (click)="loadConversations()">Try again</button>
+        </div>
+      } @else if (conversations().length === 0) {
+        <div class="empty" role="status">
+          <h3>No messages yet</h3>
+          <p>When a traveler taps “Chat with provider” on one of your published services, the conversation appears here.</p>
+          <a class="sm-button sm-button--secondary" routerLink="/service-provider/my-listings">View my services</a>
+        </div>
+      } @else {
+        <ul class="conversation-list">
+          @for (c of conversations(); track c.connectionId) {
+            <li>
+              <button type="button" class="conversation"
+                      [class.selected]="c.connectionId === selectedId()"
+                      [attr.aria-current]="c.connectionId === selectedId() ? 'true' : null"
+                      (click)="choose(c)">
+                <span class="avatar" aria-hidden="true">{{ (c.travelerName || '?').charAt(0) }}</span>
+                <span class="conversation-text">
+                  <span class="row">
+                    <strong>{{ c.travelerName }}</strong>
+                    @if (c.lastMessageAt) {
+                      <small>{{ c.lastMessageAt | date: 'd MMM, HH:mm' }}</small>
+                    }
+                  </span>
+                  @if (c.serviceTitle) {
+                    <span class="service">About: {{ c.serviceTitle }}</span>
+                  }
+                  <span class="preview">{{ c.lastMessage || 'No messages yet' }}</span>
+                </span>
+                @if (c.unreadCount > 0) {
+                  <span class="unread" [attr.aria-label]="c.unreadCount + ' unread'">{{ c.unreadCount }}</span>
+                }
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <section class="panel conversation-panel" aria-labelledby="thread-heading">
+      @if (selectedId() === null) {
+        <div class="empty center" role="status">
+          <h2 id="thread-heading">Choose a conversation</h2>
+          <p>Select a traveler on the left to read and reply.</p>
+        </div>
+      } @else {
+        <header class="thread-head">
+          <a class="back" routerLink="/service-provider/messages" aria-label="Back to conversations">←</a>
+          <div>
+            <h2 id="thread-heading">{{ selected()?.travelerName ?? 'Conversation' }}</h2>
+            @if (selected()?.serviceTitle) {
+              <small>About: {{ selected()?.serviceTitle }}</small>
+            }
+          </div>
+        </header>
+
+        @if (selected()?.isBlocked) {
+          <p class="notice" role="status">This traveler is not accepting messages right now.</p>
+        }
+
+        <div class="thread" #thread aria-live="polite">
+          @if (threadLoading()) {
+            <p class="status" role="status">Loading messages...</p>
+          } @else if (threadFailed()) {
+            <p class="status" role="alert">Messages could not be loaded. They will load again shortly.</p>
+          } @else {
+            @if (hasOlder()) {
+              <button type="button" class="older" (click)="loadOlder()">Show earlier messages</button>
+            }
+            @for (m of messages(); track m.messageId) {
+              <div class="bubble-row" [class.mine]="isMine(m)">
+                <div class="bubble" [attr.data-kind]="m.kind">
+                  @if (m.isDeleted) {
+                    <em class="muted">This message was deleted.</em>
+                  } @else {
+                    @switch (m.kind) {
+                      @case ('Image') {
+                        @for (a of m.attachments; track a.attachmentId) {
+                          @if (imageUrl(a.attachmentId); as url) {
+                            <a [href]="url" target="_blank" rel="noopener">
+                              <img [src]="url" [alt]="a.originalName || 'Photo'" />
+                            </a>
+                          } @else {
+                            <span class="muted">Loading photo...</span>
+                          }
+                        }
+                      }
+                      @case ('Pdf') {
+                        @for (a of m.attachments; track a.attachmentId) {
+                          <button type="button" class="file" (click)="openPdf(a.attachmentId, a.originalName)">
+                            📄 {{ a.originalName || 'document.pdf' }}
+                          </button>
+                        }
+                      }
+                      @case ('Location') {
+                        @if (m.location; as loc) {
+                          <a class="location" [href]="mapsLink(loc)" target="_blank" rel="noopener">
+                            📍 {{ loc.label || 'Shared location' }}
+                            <small>Open in Google Maps</small>
+                          </a>
+                        }
+                      }
+                      @case ('Contact') {
+                        <span>👤 Shared a contact</span>
+                      }
+                      @case ('TripShare') {
+                        <span>🧭 Shared a trip</span>
+                      }
+                    }
+                    @if (m.text) {
+                      <p class="text">{{ m.text }}</p>
+                    }
+                  }
+                  <small class="meta">
+                    {{ m.sentAt | date: 'd MMM, HH:mm' }}
+                    @if (isMine(m)) { · {{ m.readAt ? 'Seen' : (m.deliveredAt ? 'Delivered' : 'Sent') }} }
+                  </small>
+                </div>
+              </div>
+            } @empty {
+              <p class="status">No messages yet.</p>
+            }
+          }
+        </div>
+
+        @if (askOpen()) {
+          <div class="drawer" role="group" aria-label="Ask for details">
+            <p>Send a ready-made question:</p>
+            <div class="chips">
+              @for (option of detailOptions; track option.id) {
+                <button type="button" class="chip" [disabled]="sending()" (click)="ask(option)" [title]="option.text">
+                  {{ option.label }}
+                </button>
+              }
+            </div>
+          </div>
+        }
+
+        @if (locationOpen()) {
+          <div class="drawer" role="group" aria-label="Share a location">
+            <label>
+              Coordinates or Google Maps link
+              <input type="text" id="location-input" [value]="locationInput()" (input)="onLocationInput($event)"
+                     placeholder="7.2936, 80.6413" />
+            </label>
+            <label>
+              Label (optional)
+              <input type="text" id="location-label" maxlength="100" [value]="locationLabel()" (input)="onLocationLabel($event)"
+                     placeholder="Pickup point: Kandy Lake entrance" />
+            </label>
+            <div class="drawer-actions">
+              <button type="button" class="sm-button sm-button--secondary" [disabled]="locating()" (click)="useMyLocation()">
+                {{ locating() ? 'Finding you...' : 'Use my current location' }}
+              </button>
+              @if (parsedLocation(); as p) {
+                <a [href]="mapsLink(p)" target="_blank" rel="noopener">Check on map</a>
+              }
+              <button type="button" class="sm-button" id="send-location" [disabled]="sending() || !parsedLocation()" (click)="sendLocation()">
+                Send location
+              </button>
+            </div>
+            @if (locationError()) {
+              <p class="error" role="alert">{{ locationError() }}</p>
+            }
+          </div>
+        }
+
+        @if (sendError()) {
+          <p class="error" role="alert">{{ sendError() }}</p>
+        }
+
+        <div class="composer">
+          <div class="tools">
+            <button type="button" class="tool" id="ask-details" [class.active]="askOpen()" (click)="toggleAsk()"
+                    [attr.aria-expanded]="askOpen()" title="Ask for details">❓ Ask</button>
+            <label class="tool" title="Send a photo">
+              📷<span class="sr-only">Send a photo</span>
+              <input type="file" [accept]="imageAccept" [disabled]="sending()" (change)="onFile($event, 'Image')" />
+            </label>
+            <label class="tool" title="Send a PDF document">
+              📎<span class="sr-only">Send a PDF</span>
+              <input type="file" [accept]="pdfAccept" [disabled]="sending()" (change)="onFile($event, 'Pdf')" />
+            </label>
+            <button type="button" class="tool" id="share-location" [class.active]="locationOpen()" (click)="toggleLocation()"
+                    [attr.aria-expanded]="locationOpen()" title="Share a location">📍<span class="sr-only">Share a location</span></button>
+          </div>
+          <textarea id="message-input" rows="2" maxlength="2000" placeholder="Write a reply... (Enter to send, Shift+Enter for a new line)"
+                    aria-label="Message" [value]="draft()" (input)="onDraft($event)" (keydown)="onDraftKey($event)"></textarea>
+          <button type="button" class="sm-button" id="send-message" [disabled]="sending() || !draft().trim()" (click)="sendText()">
+            {{ sending() ? 'Sending...' : 'Send' }}
+          </button>
+        </div>
+      }
+    </section>
+
+  </div>
+</section>

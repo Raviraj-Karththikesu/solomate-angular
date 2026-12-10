@@ -277,3 +277,49 @@ svg {
     flex-wrap: wrap;
   }
 }
+
+.uploaded-status {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--sm-success-surface);
+  color: var(--sm-success);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.upload-button {
+  position: relative;
+  overflow: hidden;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &.busy { opacity: .7; }
+
+  input[type='file'] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+}
+
+.status-text {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: var(--sm-text-secondary);
+}
+
+.upload-message {
+  margin: 12px 0 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--sm-success-surface);
+  color: var(--sm-success);
+
+  &[data-tone='bad'] {
+    background: var(--sm-error-surface);
+    color: var(--sm-error);
+  }
+}

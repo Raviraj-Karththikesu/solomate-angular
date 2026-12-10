@@ -13,16 +13,23 @@ import {
   RouterOutlet
 } from '@angular/router';
 import { SignOutButton } from '../../shared/components/sign-out-button/sign-out-button';
+import { ProviderNotificationBell }
+  from '../../features/service-provider/components/provider-notification-bell/provider-notification-bell';
+import { ProviderChatService }
+  from '../../features/service-provider/services/provider-chat.service';
 
 @Component({
   selector: 'app-provider-layout',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, SignOutButton],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, SignOutButton, ProviderNotificationBell],
   templateUrl: './provider-layout.html',
   styleUrl: './provider-layout.scss'
 })
 export class ProviderLayout {
   private readonly router = inject(Router);
+
+  /** Unread traveler messages for the Messages badge (kept current by the bell). */
+  protected readonly chat = inject(ProviderChatService);
 
   readonly mobileMenuOpen = signal(false);
 

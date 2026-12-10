@@ -14,11 +14,12 @@ import { LoadingIndicator } from '../../../shared/components/loading-indicator/l
 import { ConfirmationDialog } from '../../../shared/components/confirmation-dialog/confirmation-dialog';
 import { canReviewProvider, validProviderId, createProviderReview, type AdminProvider, type ProviderDecision } from './admin-providers.models';
 import { AdminProvidersService } from './admin-providers.service';
+import { AdminProviderDocuments } from './admin-provider-documents';
 type State = { kind: 'unavailable' | 'loading' } | { kind: 'ready'; provider: AdminProvider } | { kind: 'error'; error: CommonHttpError; mutation: boolean };
 type Confirmation = { provider: AdminProvider; decision: ProviderDecision; reason: string; session: AuthState; id: string };
 @Component({
   selector: 'sm-admin-provider-details',
-  imports: [DatePipe, FormsModule, RouterLink, Button, EmptyState, ErrorState, LoadingIndicator, ConfirmationDialog],
+  imports: [DatePipe, FormsModule, RouterLink, Button, EmptyState, ErrorState, LoadingIndicator, ConfirmationDialog, AdminProviderDocuments],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="sm-stack">
@@ -35,6 +36,7 @@ type Confirmation = { provider: AdminProvider; decision: ProviderDecision; reaso
           }
           @case ('ready') {
             <section class="sm-card"><h2>{{ s.provider.businessName }}</h2><dl><div><dt>Provider ID</dt><dd>{{ s.provider.providerId }}</dd></div><div><dt>Status</dt><dd>{{ statusLabel(s.provider.status) }}</dd></div><div><dt>Last updated (UTC)</dt><dd>{{ s.provider.updatedAt | date:'dd MMM yyyy, HH:mm':'UTC' }}</dd></div></dl></section>
+            <sm-admin-provider-documents [providerId]="s.provider.providerId" />
             @if (outcome()) { <p role="status" class="sm-card">{{ outcome() }}</p> }
             @if (eligible(s.provider) || pending()) {
               <section class="sm-card sm-stack"><h2>Provider review</h2><p class="sm-secondary-text">Approve this provider, request changes, or reject it. Approved providers can create and submit listings.</p>

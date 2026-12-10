@@ -1,19 +1,11 @@
 ﻿<section class="verification-page">
 
   <header class="hero-banner">
-
     <div class="hero-content">
-
-      <span class="eyebrow">
-        SOLOMATE - SERVICE PROVIDER
-      </span>
-
+      <span class="eyebrow">SOLOMATE - SERVICE PROVIDER</span>
       <h1>Business Verification</h1>
-
       <p>Upload private evidence for authorized review.</p>
-
     </div>
-
   </header>
 
   <div class="verification-grid">
@@ -28,141 +20,121 @@
         Protected verification documents
       </h2>
 
-      <ol class="setup-steps"
-          aria-label="Verification stages">
-
-        <li>
-          <span>1</span>
-          Business details
-        </li>
-
-        <li aria-current="step">
-          <span>2</span>
-          Evidence
-        </li>
-
-        <li>
-          <span>3</span>
-          Submit
-        </li>
-
+      <ol class="setup-steps" aria-label="Verification stages">
+        <li [attr.aria-current]="stage() === 1 ? 'step' : null"><span>1</span> Business details</li>
+        <li [attr.aria-current]="stage() === 2 ? 'step' : null"><span>2</span> Evidence</li>
+        <li [attr.aria-current]="stage() === 3 ? 'step' : null"><span>3</span> Submit</li>
       </ol>
 
       <p class="privacy-notice">
-
         <svg viewBox="0 0 24 24" aria-hidden="true">
-          <rect x="5" y="10" width="14"
-                height="11" rx="2"/>
+          <rect x="5" y="10" width="14" height="11" rx="2"/>
           <path d="M8 10V7A4 4 0 0 1 16 7V10"/>
         </svg>
-
-        Evidence files are private. Accepted file types
-        and limits depend on approved security policies.
-
+        Evidence files are private and seen only by administrators. PDF or PNG, up to 10 MB.
       </p>
 
-      <div class="evidence-list">
-
-        @for (evidence of evidenceTypes; track evidence.title) {
-
-          <article class="evidence-row">
-
-            <svg viewBox="0 0 24 24"
-                 aria-hidden="true">
-              <path d="M5 3H15L19 7V21H5Z
-                       M15 3V8H19 M8 12H16 M8 16H16"/>
-            </svg>
-
-            <div class="evidence-description">
-              <h3>{{ evidence.title }}</h3>
-              <p>{{ evidence.description }}</p>
-            </div>
-
-            <span class="unavailable-status">
-              Unavailable
-            </span>
-
-          </article>
-
+      @switch (state()) {
+        @case ('loading') {
+          <p class="status-text" role="status">Loading your documents...</p>
         }
+        @case ('no-profile') {
+          <p class="status-text" role="status">Create your business profile first, then come back to upload evidence.</p>
+        }
+        @case ('error') {
+          <div class="status-text" role="alert">
+            Your documents could not be loaded.
+            <button type="button" class="sm-button sm-button--secondary" (click)="load()">Try again</button>
+          </div>
+        }
+        @default {
+          <div class="evidence-list">
+            @for (evidence of evidenceTypes; track evidence.type) {
+              <article class="evidence-row">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 3H15L19 7V21H5Z
+                           M15 3V8H19 M8 12H16 M8 16H16"/>
+                </svg>
+                <div class="evidence-description">
+                  <h3>{{ evidence.title }}</h3>
+                  <p>{{ evidence.description }}</p>
+                </div>
+                @if (countFor(evidence.type) > 0) {
+                  <span class="uploaded-status">Uploaded ({{ countFor(evidence.type) }})</span>
+                } @else {
+                  <span class="unavailable-status">Not uploaded</span>
+                }
+                @if (canUpload()) {
+                  <label class="sm-button upload-button" [class.busy]="uploadingType() === evidence.type">
+                    {{ uploadingType() === evidence.type ? 'Uploading...' : (countFor(evidence.type) ? 'Upload another' : 'Upload') }}
+                    <input type="file" [accept]="accept" [disabled]="uploadingType() !== null"
+                           [attr.aria-label]="'Upload ' + evidence.title"
+                           (change)="onFile($event, evidence.type)" />
+                  </label>
+                }
+              </article>
+            }
+          </div>
 
-      </div>
+          @if (message(); as m) {
+            <p class="upload-message" [attr.data-tone]="m.tone" [attr.role]="m.tone === 'bad' ? 'alert' : 'status'">{{ m.text }}</p>
+          }
 
-      <section class="upload-panel"
-               aria-label="Evidence upload availability">
-
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 16V3 M7 8L12 3L17 8
-                   M4 15V21H20V15"/>
-        </svg>
-
-        <h3>Upload protected evidence</h3>
-
-        <p>
-          Document upload is unavailable until
-          approved security policies and API
-          integration are available.
-        </p>
-
-      </section>
+          <section class="upload-panel" aria-label="Evidence upload availability">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 16V3 M7 8L12 3L17 8
+                       M4 15V21H20V15"/>
+            </svg>
+            <h3>Upload protected evidence</h3>
+            @if (canUpload()) {
+              <p>Upload your documents, then submit your business profile for review. The administrator sees them together with your business details.</p>
+            } @else {
+              <p>
+                Documents can be added while your profile is a draft or when the administrator asks for changes.
+                Your profile is currently <strong>{{ profile()?.status }}</strong>.
+              </p>
+            }
+          </section>
+        }
+      }
 
     </section>
 
     <aside class="right-column">
 
       <section class="panel">
-
         <h2>Application status</h2>
-
-        <span class="unavailable-status">
-          Unavailable
-        </span>
-
+        <span class="unavailable-status">{{ profile()?.status ?? 'Unavailable' }}</span>
         <dl class="status-grid">
-
           <div>
-            <dt>Application</dt>
-            <dd>Unavailable</dd>
+            <dt>Documents uploaded</dt>
+            <dd>{{ uploaded().length }}</dd>
           </div>
-
           <div>
             <dt>Review authority</dt>
             <dd>System Administrator</dd>
           </div>
-
           <div>
             <dt>Visibility</dt>
             <dd>Private evidence</dd>
           </div>
-
-          <div>
-            <dt>Version</dt>
-            <dd>Unavailable</dd>
-          </div>
-
         </dl>
-
       </section>
 
       <section class="panel">
-
         <h2>Before submission</h2>
-
         <div class="guideline">
           <h3>Check document relevance</h3>
-          <p>Only provide evidence required by approved policy.</p>
+          <p>Only provide evidence that proves your business.</p>
         </div>
-
         <div class="guideline">
           <h3>No public identity documents</h3>
-          <p>Identity files are not part of public listings.</p>
+          <p>Documents are never shown on your public listings.</p>
         </div>
-
         <div class="guideline">
           <h3>Review outcome</h3>
           <p>Changes may be requested by an administrator.</p>
         </div>
-
       </section>
 
     </aside>
@@ -170,16 +142,9 @@
   </div>
 
   <footer class="verification-footer">
-
-    <p role="status">
-      Document upload and submission are not activated.
-    </p>
-
-    <a routerLink="/service-provider/business-profile/setup"
-       class="back-link">
-      Back to business details
+    <a routerLink="/service-provider/business-profile" class="back-link">
+      Back to business profile
     </a>
-
   </footer>
 
 </section>

@@ -284,6 +284,10 @@ svg {
     background: #159447;
   }
 
+  &[data-tone='info'] {
+    background: #2f6fb3;
+  }
+
   &[data-tone='warn'] {
     background: #e9a200;
   }
