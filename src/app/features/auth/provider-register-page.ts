@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { PasswordToggle } from '../../shared/directives/password-toggle';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { API_CONFIG, buildApiUrl } from '../../core/config/api.config';
@@ -22,7 +23,7 @@ interface OtpChallenge {
  */
 @Component({
   selector: 'sm-provider-register-page',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, PasswordToggle],
   template: `
     <main class="login sm-theme">
       <section class="panel" aria-labelledby="register-heading">
@@ -47,13 +48,13 @@ interface OtpChallenge {
             </div>
             <div class="sm-field">
               <label class="sm-label" for="reg-password">Password</label>
-              <input id="reg-password" class="sm-control" type="password" name="password"
+              <input id="reg-password" class="sm-control" type="password" smPasswordToggle name="password"
                 autocomplete="new-password" required [(ngModel)]="password" [disabled]="busy()" />
               <small class="hint">At least 8 characters. Avoid common passwords.</small>
             </div>
             <div class="sm-field">
               <label class="sm-label" for="reg-confirm">Confirm password</label>
-              <input id="reg-confirm" class="sm-control" type="password" name="confirm"
+              <input id="reg-confirm" class="sm-control" type="password" smPasswordToggle name="confirm"
                 autocomplete="new-password" required [(ngModel)]="confirm" [disabled]="busy()" />
             </div>
             @if (error()) {

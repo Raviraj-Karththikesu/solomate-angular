@@ -61,3 +61,33 @@ textarea.sm-control {
   color: var(--sm-error);
   font-weight: var(--sm-weight-label);
 }
+
+// Password input with a Show/Hide button (see the smPasswordToggle directive).
+.sm-password {
+  position: relative;
+  display: block;
+  min-inline-size: 0;
+
+  > .sm-control {
+    padding-inline-end: calc(var(--sm-space-3) + 4.5rem);
+  }
+}
+
+.sm-password__toggle {
+  position: absolute;
+  inset-block: var(--sm-space-1);
+  inset-inline-end: var(--sm-space-1);
+  min-inline-size: 4rem;
+  padding-inline: var(--sm-space-2);
+  border: 0;
+  border-radius: var(--sm-radius-control);
+  background: transparent;
+  color: var(--sm-action);
+  font: var(--sm-weight-label) var(--sm-type-body) / 1 var(--sm-font);
+  cursor: pointer;
+  @include mixins.focus-ring;
+
+  &:hover {
+    background-color: color-mix(in srgb, var(--sm-action) 10%, transparent);
+  }
+}
