@@ -25,6 +25,7 @@ import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 import { ErrorState } from '../../../shared/components/error-state/error-state';
 import { LoadingIndicator } from '../../../shared/components/loading-indicator/loading-indicator';
 import { Button } from '../../../shared/directives/button';
+import { RouterLink } from '@angular/router';
 
 import { AdminDashboardService } from './admin-dashboard.service';
 import type { DashboardSummary } from './admin-dashboard.models';
@@ -42,6 +43,7 @@ type DashboardState =
     ErrorState,
     LoadingIndicator,
     Button,
+    RouterLink,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -81,6 +83,28 @@ type DashboardState =
           }
 
           @case ('success') {
+            <section class="waiting" aria-label="Waiting for you">
+              <a class="sm-card waiting-tile" routerLink="/admin/providers"
+                 [class.has-work]="current.summary.pendingProviders > 0">
+                <span class="waiting-count">{{ current.summary.pendingProviders }}</span>
+                <span>Businesses to review</span>
+              </a>
+              <a class="sm-card waiting-tile" routerLink="/admin/listings"
+                 [class.has-work]="current.summary.pendingListings > 0">
+                <span class="waiting-count">{{ current.summary.pendingListings }}</span>
+                <span>Listings to review</span>
+              </a>
+              <a class="sm-card waiting-tile" routerLink="/admin/reports"
+                 [class.has-work]="current.summary.openReports > 0">
+                <span class="waiting-count">{{ current.summary.openReports }}</span>
+                <span>Open reports</span>
+              </a>
+              <a class="sm-card waiting-tile" routerLink="/admin/users">
+                <span class="waiting-count">{{ current.summary.suspendedUsers }}</span>
+                <span>Suspended accounts</span>
+              </a>
+            </section>
+
             <article class="sm-card metric-card">
               <div class="metric-header">
                 <span class="metric-icon" aria-hidden="true">
@@ -115,6 +139,36 @@ type DashboardState =
     </section>
   `,
   styles: `
+    .waiting {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+      gap: var(--sm-space-3);
+    }
+
+    .waiting-tile {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sm-space-1);
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .waiting-tile:hover,
+    .waiting-tile:focus-visible {
+      outline: 2px solid var(--sm-action);
+      outline-offset: 2px;
+    }
+
+    .waiting-count {
+      font-size: var(--sm-type-h2);
+      font-weight: var(--sm-weight-heading);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .waiting-tile.has-work .waiting-count {
+      color: var(--sm-action);
+    }
+
     .metric-card {
       max-inline-size: 38rem;
       gap: var(--sm-space-4);

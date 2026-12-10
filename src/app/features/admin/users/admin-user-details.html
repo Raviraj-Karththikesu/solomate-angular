@@ -148,12 +148,16 @@
               <h2>Account restriction</h2>
 
               <p class="sm-secondary-text">
-                Suspending this traveler restricts account access
-                and revokes existing sessions.
+                @if (reactivating(current.user)) {
+                  This traveler is suspended. Reactivating lets them sign in again.
+                } @else {
+                  Suspending this traveler restricts account access
+                  and revokes existing sessions.
+                }
               </p>
 
               <label class="reason-field">
-                <span>Suspension reason (required)</span>
+                <span>{{ reactivating(current.user) ? 'Reactivation reason (required)' : 'Suspension reason (required)' }}</span>
 
                 <textarea
                   name="reason"
@@ -172,7 +176,7 @@
 
               <div>
                 <button
-                  smButton="danger"
+                  [smButton]="reactivating(current.user) ? 'primary' : 'danger'"
                   type="button"
                   [disabled]="
                     pending() ||
@@ -180,7 +184,7 @@
                     !validReason()
                   "
                   (click)="openConfirmation()">
-                  Suspend account
+                  {{ reactivating(current.user) ? 'Reactivate account' : 'Suspend account' }}
                 </button>
               </div>
             </section>
@@ -191,11 +195,13 @@
   }
 
   <sm-confirmation-dialog
-    title="Suspend traveler account?"
-    description="Confirm this account restriction using the reason you entered. Existing sessions will be revoked."
-    confirmLabel="Confirm suspension"
+    [title]="dialogReactivates() ? 'Reactivate traveler account?' : 'Suspend traveler account?'"
+    [description]="dialogReactivates()
+      ? 'The traveler will be able to sign in again. The reason you entered is recorded.'
+      : 'Confirm this account restriction using the reason you entered. Existing sessions will be revoked.'"
+    [confirmLabel]="dialogReactivates() ? 'Confirm reactivation' : 'Confirm suspension'"
     cancelLabel="Cancel"
-    variant="destructive"
+    [variant]="dialogReactivates() ? 'normal' : 'destructive'"
     [pending]="pending()"
     (confirm)="confirmSuspension()"
     (cancel)="cancelConfirmation()"

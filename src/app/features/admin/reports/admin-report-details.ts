@@ -154,6 +154,27 @@ interface Confirmation {
                        date:'dd MMM yyyy, HH:mm':'UTC' }}
                   </dd>
                 </div>
+                @if (s.report.reportedUserId) {
+                  <div>
+                    <dt>Reported traveler</dt>
+                    <dd>
+                      <a [routerLink]="['/admin/users', s.report.reportedUserId]">
+                        {{ s.report.reportedUserName ?? 'Open account' }}
+                      </a>
+                      <span class="sm-secondary-text"> — open the account to suspend it if needed</span>
+                    </dd>
+                  </div>
+                }
+                @if (s.report.reporterUserId) {
+                  <div>
+                    <dt>Reported by</dt>
+                    <dd>
+                      <a [routerLink]="['/admin/users', s.report.reporterUserId]">
+                        {{ s.report.reporterName ?? 'Open account' }}
+                      </a>
+                    </dd>
+                  </div>
+                }
                 @if (s.report.messageId) {
                   <div>
                     <dt>Reported message reference</dt>
@@ -164,11 +185,11 @@ interface Confirmation {
             </section>
 
             <section class="sm-card sm-stack evidence">
-              <h2>Permitted evidence</h2>
+              <h2>What the traveler wrote</h2>
 
-              <p class="sm-secondary-text">
-                Only evidence authorized by the backend is shown.
-              </p>
+              @if (!s.report.permittedEvidenceSummary && !s.report.evidence.length) {
+                <p class="sm-secondary-text">The reporter did not add a description.</p>
+              }
 
               @if (s.report.permittedEvidenceSummary) {
                 <p class="evidence-text">

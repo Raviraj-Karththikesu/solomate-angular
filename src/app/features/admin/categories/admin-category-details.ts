@@ -133,8 +133,9 @@ interface Confirmation {
               <h2>New category</h2>
 
               <p>
-                New categories are created inactive.
-                Activation requires backend approval.
+                New categories start inactive. After creating one,
+                open it and choose Request activation to make it
+                available to providers.
               </p>
 
               <label class="field">
@@ -268,8 +269,8 @@ interface Confirmation {
                 </div>
               } @else if (s.category.safetyRuleCode === null) {
                 <p>
-                  Activation requires an approved category slug.
-                  The backend determines eligibility.
+                  Activating makes this category available to
+                  providers when they set up a business or listing.
                 </p>
 
                 <div>

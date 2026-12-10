@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { HttpErrorResponse } from '@angular/common/http';
 import { signal, type WritableSignal } from '@angular/core';
@@ -48,6 +49,7 @@ describe('AdminDashboard component behavior', () => {
 
     TestBed.configureTestingModule({
       providers: [
+        provideRouter([]),
         {
           provide: AuthService,
           useValue: {
@@ -80,7 +82,7 @@ describe('AdminDashboard component behavior', () => {
 
   function complete(totalUsers: number): void {
     const request = requests[requests.length - 1];
-    request.next({ totalUsers });
+    request.next({ totalUsers, pendingProviders: 0, pendingListings: 0, openReports: 0, suspendedUsers: 0 });
     request.complete();
     fixture.detectChanges();
   }
@@ -216,7 +218,7 @@ describe('AdminDashboard component behavior', () => {
     expect(oldRequest.observed).toBe(false);
     expect(getSummary).toHaveBeenCalledTimes(2);
 
-    oldRequest.next({ totalUsers: 999 });
+    oldRequest.next({ totalUsers: 999, pendingProviders: 0, pendingListings: 0, openReports: 0, suspendedUsers: 0 });
     fixture.detectChanges();
 
     expect(metric()).toBeUndefined();

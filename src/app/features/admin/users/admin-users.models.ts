@@ -116,7 +116,7 @@ export function parseUserSummary(
     fullName,
     role,
     isActive,
-    createdAt,
+    createdAt: asUtcTimestamp(createdAt),
   };
 }
 
@@ -171,8 +171,16 @@ export interface AdminUserDetail extends AdminUserSummary {
   readonly version: string;
 }
 
+/**
+ * The server stores some user times without a time zone; they are UTC.
+ * Mark them as UTC so the browser does not read them as local time.
+ */
+export function asUtcTimestamp(value: string): string {
+  return /(?:Z|[+-]\d{2}:?\d{2})$/i.test(value) ? value : value + 'Z';
+}
+
 export interface SuspendTravelerRequest {
-  readonly targetStatus: 'Restricted';
+  readonly targetStatus: 'Restricted' | 'Active';
   readonly reason: string;
   readonly expectedVersion: string;
 }
@@ -236,7 +244,7 @@ export function parseUserDetail(
   return {
     ...summary,
     isEmailVerified,
-    updatedAt,
+    updatedAt: updatedAt === null ? null : asUtcTimestamp(updatedAt as string),
     version,
   };
 }
@@ -254,6 +262,43 @@ export function canSuspendTraveler(
     user.isActive === true &&
     isValidUserVersion(user.version)
   );
+}
+
+/** A suspended traveler can be given access again. */
+export function canReactivateTraveler(
+  user: AdminUserDetail,
+  administratorId: string,
+): boolean {
+  return (
+    isValidUserId(user.userId) &&
+    isValidUserId(administratorId) &&
+    user.userId.toLowerCase() !==
+      administratorId.toLowerCase() &&
+    user.role === 'Traveler' &&
+    user.isActive === false &&
+    isValidUserVersion(user.version)
+  );
+}
+
+export function createReactivationRequest(
+  user: AdminUserDetail,
+  administratorId: string,
+  reason: string,
+): SuspendTravelerRequest {
+  if (
+    !canReactivateTraveler(user, administratorId) ||
+    typeof reason !== 'string' ||
+    !reason.trim() ||
+    reason.length > 1000
+  ) {
+    throw new Error('Invalid reactivation request.');
+  }
+
+  return {
+    targetStatus: 'Active',
+    reason: reason.trim(),
+    expectedVersion: user.version,
+  };
 }
 
 export function createSuspensionRequest(
