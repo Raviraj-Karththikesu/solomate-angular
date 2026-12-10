@@ -80,6 +80,7 @@ svg {
 }
 
 .field input,
+.field select,
 .field textarea {
   width: 100%;
   box-sizing: border-box;
@@ -102,6 +103,7 @@ svg {
 }
 
 .field input:focus-visible,
+.field select:focus-visible,
 .field textarea:focus-visible {
   outline: 2px solid var(--sm-emerald);
   outline-offset: 2px;

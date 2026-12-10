@@ -1,4 +1,6 @@
-﻿import { TestBed } from '@angular/core/testing';
+﻿import { of } from 'rxjs';
+import { ProviderCategoryService } from '../../services/provider-category.service';
+import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
@@ -118,6 +120,11 @@ describe('Business profile API integration', () => {
         provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
+        // The business category list is not under test here.
+        {
+          provide: ProviderCategoryService,
+          useValue: { getActiveCategories: () => of([]) }
+        },
 
         {
           provide: API_CONFIG,
@@ -247,7 +254,7 @@ describe('Business profile API integration', () => {
     const root = fixture.nativeElement as HTMLElement;
 
     expect(root.textContent)
-      .toContain('No business profile was returned');
+      .toContain('You have not set up your business yet');
 
     expect(root.querySelector('button[type="submit"]'))
       .toBeNull();

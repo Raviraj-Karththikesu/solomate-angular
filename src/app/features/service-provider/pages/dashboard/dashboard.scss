@@ -408,3 +408,10 @@ td.unavailable a {
     grid-template-columns: 1fr;
   }
 }
+
+.setup-link {
+  display: inline-block;
+  margin-top: 6px;
+  color: var(--sm-forest);
+  font-weight: 700;
+}

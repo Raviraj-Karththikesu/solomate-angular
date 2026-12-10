@@ -608,7 +608,7 @@ export class EditListing implements OnChanges {
       return 'Draft saving requires authenticated listing eligibility.';
     }
 
-    return 'Save approved draft changes only. Review submission remains unavailable.';
+    return 'Save your changes, then submit the listing for review from its page.';
 
   }
 

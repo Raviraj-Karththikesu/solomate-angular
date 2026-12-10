@@ -11,10 +11,19 @@ import {
 import { Subscription } from 'rxjs';
 
 import {
+  ProviderCategoryService
+} from '../../services/provider-category.service';
+
+import type {
+  ServiceCategory
+} from '../../models/service-category.model';
+
+import {
   ProviderAccountService
 } from '../../services/provider-account.service';
 
 import {
+  validateBusinessDetails,
   validateCreateProfile
 } from '../../services/profile-mutation.validation';
 
@@ -197,7 +206,29 @@ type CreationPhase =
   | 'blocked'
   | 'saved';
 
-interface CreationState {
+/** Optional business details as typed in the form ('' = not given). */
+interface BusinessDetailsDraft {
+  categoryId: string;
+  locationLabel: string;
+  contactEmail: string;
+  contactPhone: string;
+}
+
+const EMPTY_DETAILS: BusinessDetailsDraft = {
+  categoryId: '',
+  locationLabel: '',
+  contactEmail: '',
+  contactPhone: ''
+};
+
+const DETAIL_FIELDS = [
+  'categoryId',
+  'locationLabel',
+  'contactEmail',
+  'contactPhone'
+] as const;
+
+interface CreationState extends BusinessDetailsDraft {
   session: AuthState;
   phase: CreationPhase;
   businessName: string;
@@ -231,9 +262,13 @@ function errorStatus(error: unknown): unknown {
 
 type ProfileEditField =
   | 'businessName'
-  | 'description';
+  | 'description'
+  | 'categoryId'
+  | 'locationLabel'
+  | 'contactEmail'
+  | 'contactPhone';
 
-interface ProfileEditState {
+interface ProfileEditState extends BusinessDetailsDraft {
   session: AuthState;
   base: ProviderProfile;
   phase: 'editing' | 'saving' | 'blocked' | 'saved';
@@ -302,6 +337,37 @@ export class BusinessProfile {
     ? inject(ProviderAccountService)
     : null;
 
+  private readonly categoryService = this.auth
+    ? inject(ProviderCategoryService)
+    : null;
+
+  /** Active service categories for the business category list. */
+  readonly categories = signal<readonly ServiceCategory[]>([]);
+
+  /** The category to show: the chosen one's name, even if it was later deactivated. */
+  categoryLabel(): string {
+    const id = this.fieldValue('categoryId');
+    if (!id) {
+      return '';
+    }
+    return this.categories().find(category => category.categoryId === id)?.name
+      ?? this.displayProfile()?.categoryName
+      ?? '';
+  }
+
+  private loadCategories(): void {
+    this.categoryService?.getActiveCategories().subscribe({
+      next: list => this.categories.set(
+        Array.isArray(list)
+          ? list.filter(category =>
+              category?.isActive === true &&
+              typeof category.categoryId === 'string' &&
+              typeof category.name === 'string')
+          : []),
+      error: () => this.categories.set([])
+    });
+  }
+
   private readonly revision = signal(0);
 
   private readonly creationState =
@@ -338,6 +404,9 @@ export class BusinessProfile {
     }
 
     const description = draft.description.trim();
+    const location = draft.locationLabel.trim();
+    const email = draft.contactEmail.trim();
+    const phone = draft.contactPhone.trim();
 
     return {
 
@@ -345,11 +414,27 @@ export class BusinessProfile {
 
       ...(description
         ? { description }
-        : {})
+        : {}),
+
+      ...(draft.categoryId ? { categoryId: draft.categoryId } : {}),
+      ...(location ? { locationLabel: location } : {}),
+      ...(email ? { contactEmail: email } : {}),
+      ...(phone ? { contactPhone: phone } : {})
 
     };
 
   }
+
+  /** Problems with the optional details while setting up (name rules show elsewhere). */
+  readonly creationDetailErrors = computed(() => {
+
+    const body = this.createBody();
+
+    return this.canEnter() && body
+      ? validateBusinessDetails(body)
+      : [];
+
+  });
 
   readonly canCreate = computed(() => {
 
@@ -403,7 +488,9 @@ export class BusinessProfile {
       (!edit || edit.phase === 'saved') &&
       (
         this.profileAllowsEdit(view.profile, 'businessName') ||
-        this.profileAllowsEdit(view.profile, 'description')
+        this.profileAllowsEdit(view.profile, 'description') ||
+        DETAIL_FIELDS.some(field =>
+          this.profileAllowsEdit(view.profile, field))
       );
 
   });
@@ -428,6 +515,10 @@ export class BusinessProfile {
       phase: 'editing',
       businessName: view.profile.businessName,
       description: view.profile.description ?? '',
+      categoryId: view.profile.categoryId ?? '',
+      locationLabel: view.profile.locationLabel ?? '',
+      contactEmail: view.profile.contactEmail ?? '',
+      contactPhone: view.profile.contactPhone ?? '',
       message: ''
 
     });
@@ -467,7 +558,8 @@ export class BusinessProfile {
 
     if (
       !(element instanceof HTMLInputElement) &&
-      !(element instanceof HTMLTextAreaElement)
+      !(element instanceof HTMLTextAreaElement) &&
+      !(element instanceof HTMLSelectElement)
     ) {
       return;
     }
@@ -523,6 +615,16 @@ export class BusinessProfile {
       errors.push('Description editing is not permitted.');
     }
 
+    const changedDetails = DETAIL_FIELDS.filter(field =>
+      state[field].trim() !== (base[field] ?? ''));
+
+    for (const field of changedDetails) {
+      if (!this.profileAllowsEdit(base, field)) {
+        errors.push('These business details cannot be changed now.');
+        break;
+      }
+    }
+
     const body: UpdateProviderProfileRequest = {
 
       expectedVersion: base.version,
@@ -533,12 +635,28 @@ export class BusinessProfile {
 
       ...(descriptionChanged
         ? { description: state.description }
+        : {}),
+
+      ...(changedDetails.includes('categoryId')
+        ? { categoryId: state.categoryId || null }
+        : {}),
+
+      ...(changedDetails.includes('locationLabel')
+        ? { locationLabel: state.locationLabel.trim() }
+        : {}),
+
+      ...(changedDetails.includes('contactEmail')
+        ? { contactEmail: state.contactEmail.trim() }
+        : {}),
+
+      ...(changedDetails.includes('contactPhone')
+        ? { contactPhone: state.contactPhone.trim() }
         : {})
 
     };
 
     const changed =
-      nameChanged || descriptionChanged;
+      nameChanged || descriptionChanged || changedDetails.length > 0;
 
     if (changed) {
       errors.push(...validateUpdateProfile(body));
@@ -793,6 +911,10 @@ export class BusinessProfile {
             phase: 'saved',
             businessName: profile.businessName,
             description: profile.description ?? '',
+            categoryId: profile.categoryId ?? '',
+            locationLabel: profile.locationLabel ?? '',
+            contactEmail: profile.contactEmail ?? '',
+            contactPhone: profile.contactPhone ?? '',
             message: 'Business profile changes saved successfully.'
 
           });
@@ -859,27 +981,27 @@ export class BusinessProfile {
 
       case 'ready':
         return this.canStartEdit() || this.edit()?.phase === 'editing'
-          ? 'Only permitted business profile fields can be edited. Review submission remains unavailable.'
-          : 'Business profile loaded. Editing and submission remain unavailable.';
+          ? 'Update your business name and description, then submit for review.'
+          : 'Your business profile is shown below.';
 
       case 'not-found':
 
         return this.canEnter()
-          ? 'No business profile was returned. Create your business draft using the permitted fields.'
-          : 'No business profile was returned. Registration is not yet available on this page.';
+          ? 'Enter your business name and a short description, then save the draft.'
+          : 'You have not set up your business yet. Use Business setup to start.';
 
       case 'error':
         return view.message;
 
       default:
-        return 'Profile editing and live provider information are unavailable pending backend integration.';
+        return 'Sign in as a service provider to see your business.';
 
     }
 
   });
 
   fieldValue(
-    field: 'businessName' | 'description'
+    field: ProfileEditField
   ): string {
 
     const edit = this.edit();
@@ -899,7 +1021,7 @@ export class BusinessProfile {
   }
 
   updateCreationField(
-    field: 'businessName' | 'description',
+    field: ProfileEditField,
     event: Event
   ): void {
 
@@ -911,7 +1033,8 @@ export class BusinessProfile {
 
     if (
       !(element instanceof HTMLInputElement) &&
-      !(element instanceof HTMLTextAreaElement)
+      !(element instanceof HTMLTextAreaElement) &&
+      !(element instanceof HTMLSelectElement)
     ) {
       return;
     }
@@ -1010,7 +1133,8 @@ export class BusinessProfile {
             phase: 'saved',
             businessName: '',
             description: '',
-            message: 'Business draft created successfully. Review submission remains unavailable.'
+            ...EMPTY_DETAILS,
+            message: 'Business draft saved. Submit it for review when you are ready.'
 
           });
 
@@ -1073,6 +1197,10 @@ export class BusinessProfile {
   }
 
   constructor() {
+
+    if (isActiveProvider(this.auth?.state())) {
+      this.loadCategories();
+    }
 
     const auth = this.auth;
     const service = this.service;
@@ -1222,6 +1350,7 @@ export class BusinessProfile {
                     phase: 'editing',
                     businessName: '',
                     description: '',
+                    ...EMPTY_DETAILS,
                     message: ''
 
                   });

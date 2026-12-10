@@ -314,7 +314,7 @@ export class CreateListing {
         return save.message;
 
       default:
-        return 'Only draft creation is available. Review submission remains unavailable.';
+        return 'Save the draft, add its location and photos, then submit it for review from the listing page.';
 
     }
 
