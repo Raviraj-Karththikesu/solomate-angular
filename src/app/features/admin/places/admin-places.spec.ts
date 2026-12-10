@@ -27,6 +27,8 @@ describe('Admin place management', () => {
 
   const list = vi.fn();
   const districts = vi.fn();
+  const interests = vi.fn();
+  const nature = '00000000-0000-4000-8000-0000000000c1';
   const create = vi.fn();
   const update = vi.fn();
   const setStatus = vi.fn();
@@ -71,6 +73,7 @@ describe('Admin place management', () => {
     districts.mockReset().mockReturnValue(
       of([{ districtId: kandy, name: 'Kandy' }])
     );
+    interests.mockReset().mockReturnValue(of([{ interestId: nature, name: 'Nature' }]));
     create.mockReset();
     update.mockReset();
     setStatus.mockReset();
@@ -79,7 +82,7 @@ describe('Admin place management', () => {
       providers: [
         {
           provide: AdminPlacesService,
-          useValue: { list, districts, create, update, setStatus }
+          useValue: { list, districts, interests, create, update, setStatus }
         }
       ]
     });
@@ -92,6 +95,38 @@ describe('Admin place management', () => {
     expect(text).toContain('Kandy Lake');
     expect(text).toContain('Kandy · Active');
     expect(text).toContain('60 min');
+  });
+
+  it('shows interest tags and photo counts when the server sends them', () => {
+    list.mockReturnValue(of({
+      items: [{ ...lake, photoCount: 2, interests: [{ interestId: nature, name: 'Nature' }] }],
+      totalCount: 1, page: 1, pageSize: 50
+    }));
+    const text = (open().nativeElement as HTMLElement).textContent ?? '';
+
+    expect(text).toContain('2 photos');
+    expect(text).toContain('Nature');
+  });
+
+  it('sends the chosen interests with a new place', async () => {
+    create.mockReturnValue(of({ ...lake, name: 'Royal Botanic Gardens' }));
+    const fixture = open();
+    const el: HTMLElement = fixture.nativeElement;
+    await openForm(fixture);
+
+    choose(el, 'place-district', 'Kandy');
+    fill(el, 'place-name', 'Royal Botanic Gardens');
+    fill(el, 'place-latitude', '7.2689');
+    fill(el, 'place-longitude', '80.5963');
+    const chip = Array.from(el.querySelectorAll<HTMLButtonElement>('.chip'))
+      .find(b => b.textContent?.trim() === 'Nature')!;
+    chip.click();
+    fixture.detectChanges();
+    el.querySelector<HTMLButtonElement>('#place-save')!.click();
+    fixture.detectChanges();
+
+    const body = create.mock.calls[0][0] as AdminPlaceWrite;
+    expect(body.interestIds).toEqual([nature]);
   });
 
   it('validates the form before sending anything', async () => {

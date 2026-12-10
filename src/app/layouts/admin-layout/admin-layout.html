@@ -29,6 +29,7 @@
       </a>
       <a class="nav-link" routerLink="/admin/providers" routerLinkActive="current" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: false }">Service Provider Management</a>
       <a class="nav-link" routerLink="/admin/listings" routerLinkActive="current" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: false }">Listing Review</a>
+      <a class="nav-link" routerLink="/admin/help" routerLinkActive="current" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: false }">Help Me Monitor</a>
       <a class="nav-link" routerLink="/admin/reports" routerLinkActive="current" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: false }">Report Management</a>
       <a class="nav-link" routerLink="/admin/support" routerLinkActive="current" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: false }">Support Chat</a>
       <a class="nav-link" routerLink="/admin/categories"
@@ -40,7 +41,7 @@
     </nav>
   </aside>
   <div class="workspace">
-    <header class="topbar"><span>System Administration</span><span class="role">Administration workspace</span><sm-sign-out-button /></header>
+    <header class="topbar"><span>System Administration</span><span class="role">Administration workspace</span><span class="topbar-actions"><sm-admin-notification-bell /><sm-sign-out-button /></span></header>
     <main id="admin-main" tabindex="-1" class="sm-page">
       <router-outlet />
     </main>

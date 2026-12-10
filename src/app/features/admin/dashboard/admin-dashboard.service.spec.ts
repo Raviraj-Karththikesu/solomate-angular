@@ -13,7 +13,7 @@ import {
 } from '../../../core/models/auth.models';
 
 import { AdminDashboardService } from './admin-dashboard.service';
-import { parseDashboardSummary } from './admin-dashboard.models';
+import { DETAIL_KEYS, parseDashboardSummary } from './admin-dashboard.models';
 
 describe('Dashboard response validation', () => {
   it.each([0, 1, 125, 2147483647])(
@@ -167,5 +167,19 @@ describe('AdminDashboardService', () => {
       success: true,
       data: { totalUsers: 9, pendingProviders: 2, pendingListings: 3, openReports: -4, suspendedUsers: 'x' },
     })).toEqual({ totalUsers: 9, pendingProviders: 2, pendingListings: 3, openReports: 0, suspendedUsers: 0 });
+  });
+});describe('Dashboard detail figures', () => {
+  const details = Object.fromEntries(DETAIL_KEYS.map((key, i) => [key, i]));
+
+  it('keeps the extra figures when a newer server sends all of them', () => {
+    expect(parseDashboardSummary({ success: true, data: { totalUsers: 5, ...details } }))
+      .toMatchObject({ totalUsers: 5, details });
+  });
+
+  it('ignores the extra figures when any of them is missing or invalid', () => {
+    expect(parseDashboardSummary({ success: true, data: { totalUsers: 5, ...details, activePlaces: -1 } }))
+      .not.toHaveProperty('details');
+    expect(parseDashboardSummary({ success: true, data: { totalUsers: 5, travelers: 2 } }))
+      .not.toHaveProperty('details');
   });
 });

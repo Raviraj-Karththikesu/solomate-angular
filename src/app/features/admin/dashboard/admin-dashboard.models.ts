@@ -5,6 +5,25 @@ export interface DashboardSummary {
   readonly pendingListings: number;
   readonly openReports: number;
   readonly suspendedUsers: number;
+  /** Further figures from newer servers; absent when the server does not send them all. */
+  readonly details?: DashboardDetails;
+}
+
+export const DETAIL_KEYS = [
+  'travelers',
+  'serviceProviders',
+  'activeHelpRequests',
+  'helpRequestsWaitingTooLong',
+  'activePlaces',
+  'activePlacesWithoutPhotos',
+  'activePlacesWithoutInterests',
+  'tripsCreatedLast7Days',
+] as const;
+
+export type DashboardDetails = Readonly<Record<(typeof DETAIL_KEYS)[number], number>>;
+
+function isCount(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 && value <= 2147483647;
 }
 
 function count(value: unknown): number {
@@ -48,12 +67,19 @@ export function parseDashboardSummary(
   }
 
   const fields = data as Record<string, unknown>;
-
-  return {
+  const summary = {
     totalUsers,
     pendingProviders: count(fields['pendingProviders']),
     pendingListings: count(fields['pendingListings']),
     openReports: count(fields['openReports']),
     suspendedUsers: count(fields['suspendedUsers']),
   };
+
+  if (DETAIL_KEYS.every(key => isCount(fields[key]))) {
+    const details = Object.fromEntries(DETAIL_KEYS.map(key => [key, fields[key] as number])) as DashboardDetails;
+
+    return { ...summary, details };
+  }
+
+  return summary;
 }

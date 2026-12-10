@@ -70,6 +70,26 @@
 
         </div>
 
+        <fieldset class="interests" aria-label="Place interests">
+          <legend>Interests (travelers filter places by these in Trip Planning)</legend>
+          @if (interests().length === 0) {
+            <p class="sm-secondary-text">No interests are available.</p>
+          } @else {
+            <div class="chips">
+              @for (interest of interests(); track interest.interestId) {
+                <button type="button" class="chip" [class.on]="hasInterest(interest.interestId)"
+                        [attr.aria-pressed]="hasInterest(interest.interestId)"
+                        (click)="toggleInterest(interest.interestId)">
+                  {{ interest.name }}
+                </button>
+              }
+            </div>
+            @if (draft.interestIds.length === 0) {
+              <p class="sm-secondary-text">Without an interest, this place will not appear when travelers filter by interest.</p>
+            }
+          }
+        </fieldset>
+
         <fieldset class="photos" aria-label="Place photos">
           <legend>Photos travelers see in the app ({{ draft.id ? photos().length : pendingPhotos().length }} of {{ maxPhotos }})</legend>
 
@@ -149,6 +169,23 @@
             <option value="false">Hidden</option>
           </select>
         </label>
+        <label class="field">
+          <span>Interest</span>
+          <select name="interestFilter" [(ngModel)]="interestFilter">
+            <option value="">All interests</option>
+            @for (interest of interests(); track interest.interestId) {
+              <option [ngValue]="interest.interestId">{{ interest.name }}</option>
+            }
+          </select>
+        </label>
+        <label class="field">
+          <span>Needs work</span>
+          <select name="missingFilter" [(ngModel)]="missingFilter">
+            <option value="">Any</option>
+            <option value="photos">No photos yet</option>
+            <option value="interests">No interests yet</option>
+          </select>
+        </label>
       </div>
       <div class="actions">
         <button smButton="primary" type="submit">Apply filters</button>
@@ -183,7 +220,13 @@
               <span class="sm-secondary-text">
                 {{ place.districtName }} · {{ place.isActive ? 'Active' : 'Hidden' }}
                 @if (place.defaultVisitMinutes) { · {{ place.defaultVisitMinutes }} min }
+                @if (place.photoCount !== undefined) { · {{ place.photoCount }} photo{{ place.photoCount === 1 ? '' : 's' }} }
               </span>
+              @if (place.interests !== undefined) {
+                <span class="sm-secondary-text tags">
+                  {{ place.interests.length ? tagNames(place) : 'No interests yet' }}
+                </span>
+              }
             </div>
             <div class="place-actions">
               <button smButton="outline" type="button" (click)="startEdit(place)">Edit</button>

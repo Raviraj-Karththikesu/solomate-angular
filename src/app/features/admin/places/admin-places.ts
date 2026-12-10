@@ -7,6 +7,7 @@ import { MapPicker, type MapPoint } from '../../../shared/components/map-picker/
 import {
   AdminPlacesService,
   type AdminDistrict,
+  type AdminInterest,
   type AdminPlace,
   type AdminPlaceWrite,
   type PlacePhoto
@@ -21,6 +22,7 @@ interface PlaceForm {
   longitude: string;
   visitMinutes: string;
   hours: string;
+  interestIds: string[];
 }
 
 interface PendingPhoto {
@@ -36,7 +38,8 @@ const EMPTY_FORM: PlaceForm = {
   latitude: '',
   longitude: '',
   visitMinutes: '',
-  hours: ''
+  hours: '',
+  interestIds: []
 };
 
 /**
@@ -58,6 +61,7 @@ export class AdminPlaces implements OnInit {
   protected readonly places = signal<readonly AdminPlace[]>([]);
   protected readonly total = signal(0);
   protected readonly districts = signal<readonly AdminDistrict[]>([]);
+  protected readonly interests = signal<readonly AdminInterest[]>([]);
   protected readonly loading = signal(true);
   protected readonly loadError = signal<string | null>(null);
 
@@ -68,6 +72,8 @@ export class AdminPlaces implements OnInit {
 
   protected search = '';
   protected statusFilter: '' | 'true' | 'false' = '';
+  protected interestFilter = '';
+  protected missingFilter: '' | 'interests' | 'photos' = '';
   protected draft: PlaceForm = { ...EMPTY_FORM };
 
   /** Photos of the place being edited (already on the server). */
@@ -91,6 +97,23 @@ export class AdminPlaces implements OnInit {
       Math.abs(longitude) <= 180
       ? { latitude, longitude }
       : null;
+  }
+
+  protected hasInterest(id: string): boolean {
+    return this.draft.interestIds.includes(id);
+  }
+
+  protected toggleInterest(id: string): void {
+    const ids = this.draft.interestIds;
+    this.draft = {
+      ...this.draft,
+      interestIds: ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id]
+    };
+    this.form.set(this.draft);
+  }
+
+  protected tagNames(place: AdminPlace): string {
+    return (place.interests ?? []).map(i => i.name).join(', ');
   }
 
   protected setPin(point: MapPoint): void {
@@ -223,6 +246,10 @@ export class AdminPlaces implements OnInit {
       next: items => this.districts.set(items),
       error: () => this.districts.set([])
     });
+    this.service.interests().subscribe({
+      next: items => this.interests.set(items),
+      error: () => this.interests.set([])
+    });
     this.load();
   }
 
@@ -235,6 +262,8 @@ export class AdminPlaces implements OnInit {
         search: this.search,
         isActive:
           this.statusFilter === '' ? undefined : this.statusFilter === 'true',
+        interestId: this.interestFilter || undefined,
+        missing: this.missingFilter || undefined,
         page: 1,
         pageSize: 50
       })
@@ -254,6 +283,8 @@ export class AdminPlaces implements OnInit {
   protected resetFilters(): void {
     this.search = '';
     this.statusFilter = '';
+    this.interestFilter = '';
+    this.missingFilter = '';
     this.load();
   }
 
@@ -277,7 +308,8 @@ export class AdminPlaces implements OnInit {
         place.defaultVisitMinutes === null
           ? ''
           : String(place.defaultVisitMinutes),
-      hours: place.hoursSource ?? ''
+      hours: place.hoursSource ?? '',
+      interestIds: (place.interests ?? []).map(i => i.interestId)
     };
     this.formError.set(null);
     this.notice.set(null);
@@ -332,7 +364,8 @@ export class AdminPlaces implements OnInit {
         latitude,
         longitude,
         defaultVisitMinutes: minutes,
-        hoursSource: d.hours.trim() || null
+        hoursSource: d.hours.trim() || null,
+        interestIds: [...d.interestIds]
       };
     }
 
