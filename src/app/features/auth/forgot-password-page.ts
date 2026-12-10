@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { PasswordToggle } from '../../shared/directives/password-toggle';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { API_CONFIG, buildApiUrl } from '../../core/config/api.config';
@@ -25,7 +26,7 @@ type Step = 'email' | 'code' | 'password' | 'done';
  */
 @Component({
   selector: 'sm-forgot-password-page',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, PasswordToggle],
   template: `
     <main class="login sm-theme">
       <section class="panel" aria-labelledby="forgot-heading">
@@ -77,13 +78,13 @@ type Step = 'email' | 'code' | 'password' | 'done';
             <form (ngSubmit)="resetPassword()" novalidate>
               <div class="sm-field">
                 <label class="sm-label" for="forgot-password">New password</label>
-                <input id="forgot-password" class="sm-control" type="password" name="password"
+                <input id="forgot-password" class="sm-control" type="password" smPasswordToggle name="password"
                   autocomplete="new-password" required [(ngModel)]="password" [disabled]="busy()" />
                 <small class="hint">At least 8 characters. Avoid common passwords.</small>
               </div>
               <div class="sm-field">
                 <label class="sm-label" for="forgot-confirm">Confirm new password</label>
-                <input id="forgot-confirm" class="sm-control" type="password" name="confirm"
+                <input id="forgot-confirm" class="sm-control" type="password" smPasswordToggle name="confirm"
                   autocomplete="new-password" required [(ngModel)]="confirm" [disabled]="busy()" />
               </div>
               @if (error()) { <p class="sm-field-error" role="alert">{{ error() }}</p> }
