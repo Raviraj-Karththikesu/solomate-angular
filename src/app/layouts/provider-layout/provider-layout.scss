@@ -78,6 +78,19 @@
   flex-shrink: 0;
 }
 
+.nav-badge {
+  margin-left: auto;
+  min-width: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #e24b3b;
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 22px;
+  text-align: center;
+}
+
 .nav-item.active {
   background: var(--sm-lime);
   color: var(--sm-dark-forest);

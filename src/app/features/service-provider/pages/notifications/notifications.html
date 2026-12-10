@@ -10,7 +10,7 @@
 
       <h1>Notifications</h1>
 
-      <p>Review decisions on your business profile and listings.</p>
+      <p>Review decisions on your business profile and listings, and new messages from travelers.</p>
 
     </div>
 
@@ -62,7 +62,7 @@
 
           <p>
             You will see a notification here when an administrator reviews
-            your business profile or one of your listings.
+            your business profile or one of your listings, or when a traveler messages you.
           </p>
 
         </div>
@@ -120,13 +120,13 @@
               <dt>Related record</dt>
               <dd>
                 <a [routerLink]="link(item)">
-                  {{ item.kind === 'listing' ? 'Open listing' : 'Open business profile' }}
+                  {{ linkLabel(item) }}
                 </a>
               </dd>
             </div>
 
             <div>
-              <dt>Decision</dt>
+              <dt>{{ item.kind === 'message' ? 'Type' : 'Decision' }}</dt>
               <dd>{{ item.decision }}</dd>
             </div>
 
@@ -167,7 +167,7 @@
 
         <p class="privacy-notice">
 
-          Only updates about your own business profile and listings are shown.
+          Only updates about your own business profile, listings and conversations are shown.
           Reviewers' internal notes are never shared.
 
         </p>

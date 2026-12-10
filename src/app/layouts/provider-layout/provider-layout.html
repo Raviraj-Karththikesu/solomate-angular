@@ -114,6 +114,28 @@
 
       </a>
 
+          <a routerLink="/service-provider/messages"
+         routerLinkActive="active"
+         #messagesActive="routerLinkActive"
+         ariaCurrentWhenActive="page"
+         class="nav-item"
+         (click)="closeMobileMenu()">
+
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 5H20V16H9L4 20Z
+                   M8 9H16
+                   M8 12H13"/>
+        </svg>
+
+        <span>Messages</span>
+
+        @if (chat.unread().messages > 0) {
+          <span class="nav-badge" id="messages-badge"
+                [attr.aria-label]="chat.unread().messages + ' unread messages'">{{ chat.unread().messages > 99 ? '99+' : chat.unread().messages }}</span>
+        }
+
+      </a>
+
           <a routerLink="/service-provider/notifications"
          routerLinkActive="active"
          #notificationsActive="routerLinkActive"
@@ -190,7 +212,7 @@
           <path d="M3 10L12 3L21 10V21H14V14H10V21H3Z"/>
         </svg>
 
-        <span>Home / {{ notificationsActive.isActive ? 'Notifications' : (settingsActive.isActive ? 'Account Settings' : (listingsActive.isActive ? listingBreadcrumb : (verificationActive.isActive ? 'Business Verification' : (isBusinessSetup ? 'Business Setup' : (profileActive.isActive ? 'Business Profile' : 'Dashboard'))))) }}</span>
+        <span>Home / {{ messagesActive.isActive ? 'Messages' : notificationsActive.isActive ? 'Notifications' : (settingsActive.isActive ? 'Account Settings' : (listingsActive.isActive ? listingBreadcrumb : (verificationActive.isActive ? 'Business Verification' : (isBusinessSetup ? 'Business Setup' : (profileActive.isActive ? 'Business Profile' : 'Dashboard'))))) }}</span>
 
       </div>
 
@@ -198,6 +220,7 @@
         <span class="portal-badge">
           SERVICE PROVIDER
         </span>
+        <sm-provider-notification-bell />
         <sm-sign-out-button />
       </div>
 

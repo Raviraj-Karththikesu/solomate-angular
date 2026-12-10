@@ -38,6 +38,9 @@ import { AccountSettings }
 import { ProviderNotifications }
   from './pages/notifications/notifications';
 
+import { ProviderMessages }
+  from './pages/messages/messages';
+
 export const providerRoutes: Routes = [
   {
     path: '',
@@ -93,6 +96,16 @@ export const providerRoutes: Routes = [
         path: 'notifications',
         component: ProviderNotifications,
         title: 'Notifications | SoloMate'
+      },
+      {
+        path: 'messages',
+        component: ProviderMessages,
+        title: 'Messages | SoloMate'
+      },
+      {
+        path: 'messages/:connectionId',
+        component: ProviderMessages,
+        title: 'Messages | SoloMate'
       },
       {
         path: '**',
