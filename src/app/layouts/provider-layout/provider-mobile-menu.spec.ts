@@ -48,7 +48,7 @@ describe('Provider mobile navigation', () => {
 
   }
 
-  it('starts closed with six existing navigation links', () => {
+  it('starts closed with seven navigation links', () => {
 
     const { root, toggle } = createLayout();
 
@@ -56,7 +56,7 @@ describe('Provider mobile navigation', () => {
       .toBe('false');
 
     expect(root.querySelectorAll('.nav-item').length)
-      .toBe(6);
+      .toBe(7);
 
     expect(root.querySelector('.mobile-backdrop'))
       .toBeNull();

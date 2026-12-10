@@ -191,15 +191,11 @@ export class ProviderNotificationBell implements OnInit {
   }
 
   private refresh(): void {
-    this.chat.refreshUnread().subscribe({
-      next: unread => {
-        if (this.lastUnread >= 0 && unread.messages > this.lastUnread) {
-          this.desktopAlert(unread.messages - this.lastUnread);
-        }
-        this.lastUnread = unread.messages;
-      },
-      error: () => undefined
-    });
+    try {
+      this.refreshChat();
+    } catch {
+      // No API configured (tests, misconfigured deployment): the bell stays quiet.
+    }
 
     let url: string;
     try {
@@ -209,6 +205,18 @@ export class ProviderNotificationBell implements OnInit {
     }
     this.http.get<readonly ProviderNotification[]>(url, { params: { take: 20 } }).subscribe({
       next: items => this.items.set(items.slice(0, 20)),
+      error: () => undefined
+    });
+  }
+
+  private refreshChat(): void {
+    this.chat.refreshUnread().subscribe({
+      next: unread => {
+        if (this.lastUnread >= 0 && unread.messages > this.lastUnread) {
+          this.desktopAlert(unread.messages - this.lastUnread);
+        }
+        this.lastUnread = unread.messages;
+      },
       error: () => undefined
     });
   }
