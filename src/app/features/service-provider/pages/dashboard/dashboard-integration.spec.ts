@@ -309,6 +309,30 @@ describe('Provider dashboard API integration', () => {
 
   });
 
+  it('points a provider without a business to Business setup', () => {
+
+    authenticate();
+
+    const fixture = createDashboard();
+
+    http().expectOne(url).flush(
+      { title: 'Not Found' },
+      { status: 404, statusText: 'Not Found' }
+    );
+
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+
+    expect(fixture.componentInstance.needsSetup()).toBe(true);
+    expect(root.textContent)
+      .toContain('You have not set up your business yet.');
+    expect(root.querySelector(
+      'a[href="/service-provider/business-profile/setup"]'
+    )).not.toBeNull();
+
+  });
+
   it('rejects malformed dashboard statistics', () => {
 
     authenticate();

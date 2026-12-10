@@ -16,10 +16,6 @@ import { BusinessProfile } from '../business-profile/business-profile';
         View verification requirements
       </a>
 
-      <p role="status">
-        Business draft registration requires a verified provider account.
-        Evidence submission remains unavailable.
-      </p>
 
       <a routerLink="/service-provider/business-profile"
          class="cancel-link">

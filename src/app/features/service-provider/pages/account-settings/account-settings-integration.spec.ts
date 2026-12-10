@@ -172,7 +172,8 @@ describe('Account settings authenticated reads', () => {
         {
           provide: AuthService,
           useValue: {
-            state: session.asReadonly()
+            state: session.asReadonly(),
+            currentState: () => session()
           }
         }
 
@@ -226,8 +227,9 @@ describe('Account settings authenticated reads', () => {
     expect(fixture.componentInstance.emailVerificationLabel)
       .toBe('Verified');
 
-    expect(root.querySelectorAll('button').length)
-      .toBe(0);
+    // The only button is Sign out.
+    expect([...root.querySelectorAll('button')].map(b => b.textContent?.trim()))
+      .toEqual(['Sign out']);
 
     http().expectNone(() => true);
 
