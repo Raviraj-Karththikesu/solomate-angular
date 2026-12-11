@@ -10,6 +10,17 @@ const anonymous = Object.freeze({ status: 'anonymous' } as const);
 const unavailable = { ok: false, reason: 'dependency-unavailable' } as const;
 const noSession = { ok: false, reason: 'no-session' } as const;
 
+/** Tab-scoped copy of the last sign-in, so a reload keeps the user signed in. */
+const storageKey = 'solomate.session';
+
+function tabStorage(): Storage | null {
+  try {
+    return globalThis.sessionStorage ?? null;
+  } catch {
+    return null;
+  }
+}
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   readonly #transport = inject(AUTH_TRANSPORT);
@@ -51,6 +62,45 @@ export class AuthService {
     this.#session = null;
     this.#refreshing = undefined;
     this.#state.set(anonymous);
+    try {
+      tabStorage()?.removeItem(storageKey);
+    } catch {
+      // Storage may be blocked; the in-memory session is already gone.
+    }
+  }
+
+  /**
+   * Restores the session saved by an earlier page load in this tab: reused while its
+   * access token is valid, otherwise exchanged once through refresh. Anything unusable
+   * is discarded and the user signs in again.
+   */
+  async restore(): Promise<void> {
+    let dto: AuthResponseDto | null = null;
+    try {
+      const raw = tabStorage()?.getItem(storageKey);
+      dto = raw ? (JSON.parse(raw) as AuthResponseDto) : null;
+    } catch {
+      dto = null;
+    }
+    if (!dto || this.#session) return;
+    const version = this.#version;
+    const now = Date.now();
+    const saved = readSession(dto, now);
+    if (saved) {
+      this.#session = saved;
+      this.#state.set(saved.profile);
+      this.#scheduleExpiry();
+      return;
+    }
+    const transport = this.#transport;
+    const refreshToken = typeof dto.refreshToken === 'string' ? dto.refreshToken : '';
+    const familyExpiry = Date.parse(String(dto.refreshTokenExpiresAt));
+    if (!transport || !/^[A-Za-z0-9_-]{43}$/.test(refreshToken) || !(familyExpiry > now)) {
+      this.clearSession();
+      return;
+    }
+    const result = await this.#receive(version, () => transport.refresh({ refreshToken }));
+    if (!result.ok && this.#version === version) this.clearSession();
   }
 
   async login(request: LoginRequest): Promise<AuthResult<void>> {
@@ -133,6 +183,11 @@ export class AuthService {
     this.#session = session;
     this.#state.set(session.profile);
     this.#scheduleExpiry();
+    try {
+      tabStorage()?.setItem(storageKey, JSON.stringify(result.value));
+    } catch {
+      // Without storage the session still works until the page is reloaded.
+    }
     return { ok: true, value: undefined };
   }
 

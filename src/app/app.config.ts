@@ -10,6 +10,7 @@ import { jwtInterceptor } from './core/interceptors/jwt.interceptor';
 import { AUTH_TRANSPORT } from './core/services/auth-transport';
 import { HttpAuthTransport } from './core/services/http-auth-transport';
 import { AuthKeepAlive } from './core/services/auth-keep-alive';
+import { AuthService } from './core/services/auth.service';
 
 import { routes } from './app.routes';
 
@@ -21,6 +22,8 @@ export const appConfig: ApplicationConfig = {
     { provide: AUTH_TRANSPORT, useExisting: HttpAuthTransport },
     provideAppInitializer(() => {
       inject(AuthKeepAlive);
+      // Keep a reloaded tab signed in before the first route guard runs.
+      return inject(AuthService).restore();
     }),
   ],
 };
