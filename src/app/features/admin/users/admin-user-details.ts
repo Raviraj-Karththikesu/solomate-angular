@@ -309,8 +309,8 @@ export class AdminUserDetails {
           });
 
           this.outcome.set(reactivate
-            ? 'Account reactivated. The traveler can sign in again.'
-            : 'Account suspended successfully.');
+            ? 'Account activated. They can sign in again.'
+            : 'Account deactivated successfully.');
         },
         error: (error: unknown) => {
           if (!this.isCurrent(

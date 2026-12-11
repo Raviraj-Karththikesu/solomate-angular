@@ -174,7 +174,7 @@ describe('Admin user details and suspension', () => {
   async function openConfirmation(): Promise<void> {
     await enterReason();
 
-    button('Suspend account').click();
+    button('Deactivate account').click();
     fixture.detectChanges();
 
     expect(root().querySelector('dialog')?.open)
@@ -184,7 +184,7 @@ describe('Admin user details and suspension', () => {
   async function confirm(): Promise<void> {
     await openConfirmation();
 
-    button('Confirm suspension').click();
+    button('Confirm deactivation').click();
     fixture.detectChanges();
   }
 
@@ -226,11 +226,11 @@ describe('Admin user details and suspension', () => {
     await start();
     await respond();
 
-    expect(button('Suspend account').disabled).toBe(true);
+    expect(button('Deactivate account').disabled).toBe(true);
 
     await enterReason('   ');
 
-    expect(button('Suspend account').disabled).toBe(true);
+    expect(button('Deactivate account').disabled).toBe(true);
     expect(suspendTraveler).not.toHaveBeenCalled();
   });
 
@@ -239,11 +239,11 @@ describe('Admin user details and suspension', () => {
     await respond({ ...user, isActive: false });
 
     expect(root().querySelector('textarea')).not.toBeNull();
-    expect(root().textContent).toContain('Reactivate account');
-    expect(root().textContent).not.toContain('Suspend account');
+    expect(root().textContent).toContain('Activate account');
+    expect(root().textContent).not.toContain('Deactivate account');
   });
 
-  it.each(['SystemAdministrator', 'ServiceProvider'] as const)(
+  it.each(['SystemAdministrator'] as const)(
     'does not expose suspension for %s targets',
     async role => {
       await start();
@@ -279,7 +279,7 @@ describe('Admin user details and suspension', () => {
     await respond();
     await confirm();
 
-    button('Confirm suspension').click();
+    button('Confirm deactivation').click();
 
     expect(suspendTraveler).toHaveBeenCalledOnce();
     expect(suspendTraveler).toHaveBeenCalledWith(
@@ -303,11 +303,11 @@ describe('Admin user details and suspension', () => {
     fixture.detectChanges();
 
     expect(root().textContent)
-      .toContain('Account suspended successfully.');
+      .toContain('Account deactivated successfully.');
 
     expect(root().textContent).toContain('Inactive');
     // The suspended traveler can now be reactivated from the same page.
-    expect(root().textContent).toContain('Reactivate account');
+    expect(root().textContent).toContain('Activate account');
     expect(root().querySelector('dialog')?.open).toBe(false);
   });
 

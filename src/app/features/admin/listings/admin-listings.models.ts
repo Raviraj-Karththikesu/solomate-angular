@@ -1,8 +1,30 @@
 export const LISTING_STATUSES = [
-  'Draft', 'PendingReview', 'Published', 'ChangesRequested', 'Rejected', 'Unpublished',
+  'Draft', 'PendingReview', 'Published', 'ChangesRequested', 'Rejected', 'Unpublished', 'Archived',
 ] as const;
 export type AdminListingStatus = typeof LISTING_STATUSES[number];
 export type ListingDecision = 'Approved' | 'ChangesRequested' | 'Rejected';
+
+/** Statuses an administrator can move a listing to outside a review (Archived = deleted). */
+export type ListingManageStatus = 'Published' | 'Unpublished' | 'Archived';
+export const LISTING_ACTIONS: Readonly<Record<string, readonly ListingManageStatus[]>> = {
+  Draft: ['Archived'],
+  PendingReview: ['Archived'],
+  Published: ['Unpublished', 'Archived'],
+  ChangesRequested: ['Published', 'Archived'],
+  Rejected: ['Published', 'Archived'],
+  Unpublished: ['Published', 'Archived'],
+  Archived: ['Unpublished'],
+};
+
+export interface ListingEdit {
+  readonly title: string;
+  readonly listingType: string;
+  readonly description: string;
+  readonly locationLabel: string;
+  readonly priceMin: number | null;
+  readonly priceMax: number | null;
+  readonly currencyCode: string;
+}
 
 export interface AdminListing {
   readonly listingId: string;
@@ -34,6 +56,7 @@ export interface AdminListingPage {
 
 export interface AdminListingQuery {
   readonly status?: AdminListingStatus;
+  readonly search?: string;
   readonly page: number;
   readonly pageSize: number;
 }

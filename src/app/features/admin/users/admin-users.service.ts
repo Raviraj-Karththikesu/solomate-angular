@@ -164,7 +164,7 @@ export class AdminUsersService {
           if (
             result.userId.toLowerCase() !==
               user.userId.toLowerCase() ||
-            result.role !== 'Traveler' ||
+            result.role !== user.role ||
             result.isActive !== false ||
             result.version === user.version
           ) {
@@ -213,7 +213,7 @@ export class AdminUsersService {
           if (
             result.userId.toLowerCase() !==
               user.userId.toLowerCase() ||
-            result.role !== 'Traveler' ||
+            result.role !== user.role ||
             result.isActive !== true ||
             result.version === user.version
           ) {

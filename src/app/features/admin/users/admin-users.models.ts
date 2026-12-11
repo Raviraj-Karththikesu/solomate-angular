@@ -258,7 +258,7 @@ export function canSuspendTraveler(
     isValidUserId(administratorId) &&
     user.userId.toLowerCase() !==
       administratorId.toLowerCase() &&
-    user.role === 'Traveler' &&
+    user.role !== 'SystemAdministrator' &&
     user.isActive === true &&
     isValidUserVersion(user.version)
   );
@@ -274,7 +274,7 @@ export function canReactivateTraveler(
     isValidUserId(administratorId) &&
     user.userId.toLowerCase() !==
       administratorId.toLowerCase() &&
-    user.role === 'Traveler' &&
+    user.role !== 'SystemAdministrator' &&
     user.isActive === false &&
     isValidUserVersion(user.version)
   );

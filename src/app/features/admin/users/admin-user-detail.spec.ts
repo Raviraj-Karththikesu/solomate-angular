@@ -105,11 +105,11 @@ describe('Administration user detail contracts', () => {
     }, adminId)).toBe(false);
   });
 
-  it('rejects service provider targets', () => {
+  it('permits an active service provider', () => {
     expect(canSuspendTraveler({
       ...traveler,
       role: 'ServiceProvider',
-    }, adminId)).toBe(false);
+    }, adminId)).toBe(true);
   });
 
   it('rejects inactive targets', () => {

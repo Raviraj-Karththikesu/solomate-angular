@@ -14,12 +14,13 @@ import { LoadingIndicator } from '../../../shared/components/loading-indicator/l
 import { ConfirmationDialog } from '../../../shared/components/confirmation-dialog/confirmation-dialog';
 import { canReviewProvider, validProviderId, createProviderReview, type AdminProvider, type ProviderDecision } from './admin-providers.models';
 import { AdminProvidersService } from './admin-providers.service';
+import { AdminProviderManage } from './admin-provider-manage';
 import { AdminProviderDocuments } from './admin-provider-documents';
 type State = { kind: 'unavailable' | 'loading' } | { kind: 'ready'; provider: AdminProvider } | { kind: 'error'; error: CommonHttpError; mutation: boolean };
 type Confirmation = { provider: AdminProvider; decision: ProviderDecision; reason: string; session: AuthState; id: string };
 @Component({
   selector: 'sm-admin-provider-details',
-  imports: [DatePipe, FormsModule, RouterLink, Button, EmptyState, ErrorState, LoadingIndicator, ConfirmationDialog, AdminProviderDocuments],
+  imports: [DatePipe, FormsModule, RouterLink, Button, EmptyState, ErrorState, LoadingIndicator, ConfirmationDialog, AdminProviderDocuments, AdminProviderManage],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="sm-stack">
@@ -49,6 +50,9 @@ type Confirmation = { provider: AdminProvider; decision: ProviderDecision; reaso
         }
       }
       <sm-confirmation-dialog [title]="dialogTitle()" description="Confirm the selected review decision and the supplied reason." confirmLabel="Confirm review" cancelLabel="Cancel" [variant]="destructive()?'destructive':'normal'" [pending]="pending()" (confirm)="confirm()" (cancel)="cancel()" />
+      @if (state(); as s) {
+        @if (s.kind === 'ready' && !pending()) { <sm-admin-provider-manage [provider]="s.provider" (changed)="managed($event)" /> }
+      }
     </section>`,
   styles: `:host{display:block;min-inline-size:0} dl{display:grid;gap:var(--sm-space-4);grid-template-columns:minmax(0,1fr)} dd{margin:0;overflow-wrap:anywhere} dt{color:var(--sm-text-secondary)} label{display:grid;gap:var(--sm-space-2)} textarea{box-sizing:border-box;width:100%;padding:var(--sm-space-3);font:inherit;color:var(--sm-text);background:var(--sm-surface);border:1px solid var(--sm-border);border-radius:var(--sm-radius-control);resize:vertical} .actions{display:flex;flex-wrap:wrap;gap:var(--sm-space-3)} @media(min-width:48rem){dl{grid-template-columns:repeat(2,minmax(0,1fr))}}`,
 })
@@ -77,6 +81,7 @@ export class AdminProviderDetails {
     this.read=this.injector.get(AdminProvidersService).getProviderById(id).pipe(takeUntilDestroyed(this.destroy)).subscribe({next:provider=>{if(!this.current(session,id)){this.clear();return;}this.loadedSession=session;this.state.set({kind:'ready',provider});},error:error=>{if(!this.current(session,id)){this.clear();return;}this.state.set({kind:'error',error:normalizeHttpError(error),mutation:false});}});
   }
   protected statusLabel(status:string){return status==='PendingReview'?'Pending review':status==='ChangesRequested'?'Changes requested':status;}
+  protected managed(provider:AdminProvider){this.state.set({kind:'ready',provider});this.outcome.set('Provider status is now '+this.statusLabel(provider.status)+'.');}
   protected eligible(provider:AdminProvider){const session=this.auth.currentState();const id=this.params().get('id');return !!id && session===this.loadedSession && this.current(session,id) && provider.providerId.toLowerCase()===id.toLowerCase() && !this.pending() && canReviewProvider(provider);}
   protected validReason(){return !!this.reason.trim() && this.reason.length<=1000;}
   protected open(decision:ProviderDecision){const s=this.state();const id=this.params().get('id');const session=this.auth.currentState();const dialog=this.dialog();if(s.kind!=='ready'||!id||!dialog||this.confirmation||!this.eligible(s.provider)||!this.validReason())return;

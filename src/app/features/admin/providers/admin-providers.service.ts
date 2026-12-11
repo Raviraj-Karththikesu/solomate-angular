@@ -6,7 +6,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { ROLES } from '../../../core/models/auth.models';
 import {
   parseProvider, parseProviderPage, validateProviderQuery, validProviderId, createProviderReview,
-  type AdminProvider, type AdminProviderPage, type AdminProviderQuery, type ProviderDecision,
+  type AdminProvider, type AdminProviderPage, type AdminProviderQuery, type ProviderDecision, type ProviderManageStatus,
 } from './admin-providers.models';
 @Injectable({ providedIn: 'root' })
 export class AdminProvidersService {
@@ -43,6 +43,14 @@ export class AdminProvidersService {
           return result;
         }),
       );
+    });
+  }
+  /** Suspend, reinstate, approve or reopen a business. */
+  setStatus(provider: AdminProvider, targetStatus: ProviderManageStatus, reason: string): Observable<AdminProvider> {
+    return defer(() => {
+      this.requireAdministrator();
+      const url = buildApiUrl(this.config, 'v1', 'admin', 'provider-profiles', provider.providerId, 'status');
+      return this.http.post<unknown>(url, { targetStatus, reason: reason.trim(), expectedVersion: provider.version }).pipe(map(parseProvider));
     });
   }
   reviewProvider(provider: AdminProvider, decision: ProviderDecision, reason: string): Observable<AdminProvider> {

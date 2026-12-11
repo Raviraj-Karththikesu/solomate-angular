@@ -25,7 +25,8 @@ describe('traveler reactivation', () => {
     expect(canReactivateTraveler(suspended, admin)).toBe(true);
     expect(canSuspendTraveler(suspended, admin)).toBe(false);
     expect(canReactivateTraveler({ ...suspended, isActive: true }, admin)).toBe(false);
-    expect(canReactivateTraveler({ ...suspended, role: 'ServiceProvider' }, admin)).toBe(false);
+    expect(canReactivateTraveler({ ...suspended, role: 'ServiceProvider' }, admin)).toBe(true);
+    expect(canReactivateTraveler({ ...suspended, role: 'SystemAdministrator' }, admin)).toBe(false);
     expect(canReactivateTraveler(suspended, suspended.userId)).toBe(false);
   });
 

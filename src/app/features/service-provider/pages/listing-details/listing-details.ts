@@ -217,7 +217,9 @@ export class ListingDetails {
 
     return !!listing &&
       this.displayProfile()?.status === 'Approved' &&
-      listing.status === 'Draft' &&
+      (listing.status === 'Draft' ||
+        listing.status === 'ChangesRequested' ||
+        listing.status === 'Unpublished') &&
       validRecordVersion(listing.version) &&
       this.displayCategories().some(category => category.isActive);
   });

@@ -250,7 +250,7 @@ function matchesUpdatedRecord(
       response.categoryId,
       patch.categoryId ?? previous.categoryId
     ) &&
-    response.status === 'Draft' &&
+    response.status === previous.status &&
     response.listingType === previous.listingType &&
     response.version !== previous.version &&
     response.title ===
@@ -464,7 +464,9 @@ export class EditListing implements OnChanges {
       !!profile &&
       profile.status === 'Approved' &&
       sameId(profile.providerId, listing.providerId) &&
-      listing.status === 'Draft' &&
+      (listing.status === 'Draft' ||
+        listing.status === 'ChangesRequested' ||
+        listing.status === 'Unpublished') &&
       validRecordVersion(listing.version) &&
       this.activeCategories.length > 0;
 
