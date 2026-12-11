@@ -145,19 +145,19 @@
 
           @if (eligible(current.user) || pending()) {
             <section class="sm-card restriction">
-              <h2>Account restriction</h2>
+              <h2>Account access</h2>
 
               <p class="sm-secondary-text">
                 @if (reactivating(current.user)) {
-                  This traveler is suspended. Reactivating lets them sign in again.
+                  This account is deactivated. Activating it lets them sign in again.
                 } @else {
-                  Suspending this traveler restricts account access
-                  and revokes existing sessions.
+                  Deactivating this account stops them from signing in and signs them out everywhere.
+                  @if (current.user.role === 'ServiceProvider') { Travelers will no longer see their services. }
                 }
               </p>
 
               <label class="reason-field">
-                <span>{{ reactivating(current.user) ? 'Reactivation reason (required)' : 'Suspension reason (required)' }}</span>
+                <span>{{ reactivating(current.user) ? 'Activation reason (required)' : 'Deactivation reason (required)' }}</span>
 
                 <textarea
                   name="reason"
@@ -184,7 +184,7 @@
                     !validReason()
                   "
                   (click)="openConfirmation()">
-                  {{ reactivating(current.user) ? 'Reactivate account' : 'Suspend account' }}
+                  {{ reactivating(current.user) ? 'Activate account' : 'Deactivate account' }}
                 </button>
               </div>
             </section>
@@ -195,11 +195,11 @@
   }
 
   <sm-confirmation-dialog
-    [title]="dialogReactivates() ? 'Reactivate traveler account?' : 'Suspend traveler account?'"
+    [title]="dialogReactivates() ? 'Activate this account?' : 'Deactivate this account?'"
     [description]="dialogReactivates()
-      ? 'The traveler will be able to sign in again. The reason you entered is recorded.'
-      : 'Confirm this account restriction using the reason you entered. Existing sessions will be revoked.'"
-    [confirmLabel]="dialogReactivates() ? 'Confirm reactivation' : 'Confirm suspension'"
+      ? 'They will be able to sign in again. The reason you entered is recorded.'
+      : 'They will be signed out and cannot sign in until you activate the account again.'"
+    [confirmLabel]="dialogReactivates() ? 'Confirm activation' : 'Confirm deactivation'"
     cancelLabel="Cancel"
     [variant]="dialogReactivates() ? 'normal' : 'destructive'"
     [pending]="pending()"

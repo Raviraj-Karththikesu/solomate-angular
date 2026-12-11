@@ -80,7 +80,7 @@
                     [readOnly]="!canEnter() && !canEditField('description')"
                     [value]="fieldValue('description')"
                     (input)="updateBusinessField('description', $event)"
-                    [placeholder]="canEnter() ? 'Describe your business (optional)' : 'Unavailable'"></textarea>
+                    [placeholder]="canEnter() ? 'Describe your business (needed to submit for review)' : 'Unavailable'"></textarea>
 
         </div>
 

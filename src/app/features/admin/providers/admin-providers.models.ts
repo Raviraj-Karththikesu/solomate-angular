@@ -3,12 +3,23 @@ export const PROVIDER_STATUSES = [
 ] as const;
 export type ProviderStatus = typeof PROVIDER_STATUSES[number];
 export type ProviderDecision = 'Approved' | 'ChangesRequested' | 'Rejected';
+/** Statuses an administrator can move a business to outside a review. */
+export type ProviderManageStatus = 'Approved' | 'Suspended' | 'ChangesRequested';
+export const PROVIDER_ACTIONS: Readonly<Record<string, readonly ProviderManageStatus[]>> = {
+  Approved: ['Suspended'],
+  Suspended: ['Approved', 'ChangesRequested'],
+  Rejected: ['Approved', 'ChangesRequested'],
+  ChangesRequested: ['Approved'],
+};
 export interface AdminProvider {
   readonly providerId: string;
   readonly businessName: string;
   readonly status: ProviderStatus;
   readonly updatedAt: string;
   readonly version: string;
+  /** The account that owns this business (older servers do not send it). */
+  readonly ownerUserId?: string;
+  readonly ownerIsActive?: boolean;
 }
 export interface AdminProviderQuery {
   readonly search?: string;
@@ -63,7 +74,9 @@ export function parseProvider(v: unknown): AdminProvider {
   if (!validProviderId(providerId) || typeof businessName !== 'string' ||
       !status(state) || typeof updatedAt !== 'string' || !Number.isFinite(Date.parse(updatedAt)) ||
       !validProviderVersion(version)) throw new Error('Invalid provider record.');
-  return { providerId, businessName, status: state, updatedAt, version };
+  const owner = validProviderId(v['ownerUserId'])
+    ? { ownerUserId: v['ownerUserId'], ownerIsActive: v['ownerIsActive'] !== false } : {};
+  return { providerId, businessName, status: state, updatedAt, version, ...owner };
 }
 export function parseProviderPage(v: unknown): AdminProviderPage {
   if (!record(v)) throw new Error('Invalid provider page.');

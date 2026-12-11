@@ -15,6 +15,8 @@ import {
   canReviewListing, createListingReview, DEFAULT_LISTING_QUERY,
   type AdminListing, type AdminListingPage, type AdminListingStatus, type ListingDecision,
 } from './admin-listings.models';
+import { AdminListingManage } from './admin-listing-manage';
+import { Pagination } from '../../../shared/components/pagination/pagination';
 import { AdminListingsService } from './admin-listings.service';
 import { MapPicker, type MapPoint } from '../../../shared/components/map-picker/map-picker';
 
@@ -33,26 +35,36 @@ const LABELS: Record<ListingDecision, string> = {
 
 @Component({
   selector: 'sm-admin-listings',
-  imports: [DatePipe, FormsModule, Button, EmptyState, ErrorState, LoadingIndicator, ConfirmationDialog, MapPicker],
+  imports: [DatePipe, FormsModule, Button, EmptyState, ErrorState, LoadingIndicator, ConfirmationDialog, MapPicker, Pagination, AdminListingManage],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="sm-stack">
       <header class="sm-section-header">
-        <h1 class="sm-section-heading">Listing Review</h1>
-        <p class="sm-secondary-text">Review listings submitted by approved service providers. Approving publishes a listing to travelers.</p>
+        <h1 class="sm-section-heading">Listing Management</h1>
+        <p class="sm-secondary-text">Review listings submitted by approved service providers. Approving publishes a listing to travelers. You can also edit, unpublish or delete any listing.</p>
       </header>
 
       <section class="sm-card filters">
         <label class="field">
           <span>Listing status</span>
-          <select name="listingStatus" [ngModel]="status()" (ngModelChange)="setStatus($event)">
+          <select name="listingStatus" [ngModel]="status() ?? ''" (ngModelChange)="setStatus($event)">
             <option value="PendingReview">Pending review</option>
             <option value="Published">Published</option>
             <option value="ChangesRequested">Changes requested</option>
             <option value="Rejected">Rejected</option>
+            <option value="Unpublished">Unpublished</option>
             <option value="Draft">Draft</option>
+            <option value="Archived">Deleted</option>
+            <option value="">All listings</option>
           </select>
         </label>
+        <form class="search" (ngSubmit)="runSearch()">
+          <label class="field">
+            <span>Search by title</span>
+            <input name="listingSearch" type="search" maxlength="100" [(ngModel)]="searchText" />
+          </label>
+          <button smButton="outline" type="submit">Search</button>
+        </form>
       </section>
 
       @if (outcome()) { <p role="status" class="sm-card">{{ outcome() }}</p> }
@@ -98,6 +110,7 @@ const LABELS: Record<ListingDecision, string> = {
                         }
                       </div>
                     }
+                    <sm-admin-listing-manage [listing]="item" (changed)="managed($event)" />
                     @if (reviewable(item)) {
                       <div class="review">
                         @if (selected()?.listingId === item.listingId) {
@@ -125,6 +138,9 @@ const LABELS: Record<ListingDecision, string> = {
                 }
               </ul>
               <p class="sm-secondary-text">Showing {{ s.page.items.length }} of {{ s.page.totalCount }} listings.</p>
+              @if (s.page.totalCount > s.page.pageSize) {
+                <sm-pagination [currentPage]="s.page.page" [pageSize]="s.page.pageSize" [totalItems]="s.page.totalCount" (pageChange)="goTo($event)" />
+              }
             }
           }
         }
@@ -133,7 +149,7 @@ const LABELS: Record<ListingDecision, string> = {
       <sm-confirmation-dialog [title]="dialogTitle()" description="Confirm the review decision and the reason you entered." confirmLabel="Confirm" cancelLabel="Cancel"
         [variant]="destructive() ? 'destructive' : 'normal'" [pending]="pending()" (confirm)="confirm()" (cancel)="cancel()" />
     </section>`,
-  styles: `.facts{display:flex;flex-wrap:wrap;gap:var(--sm-space-2) var(--sm-space-5);margin:var(--sm-space-2) 0 0} .facts div{display:flex;gap:var(--sm-space-2)} .facts dt{font-weight:600} .facts dd{margin:0} .description{margin-top:var(--sm-space-2);white-space:pre-line;line-height:1.5} .media{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:var(--sm-space-4)} .photo{margin:0;min-block-size:220px;display:grid;place-items:center;border:1px solid var(--sm-border);border-radius:12px;overflow:hidden;background:var(--sm-surface)} .photo img{inline-size:100%;block-size:220px;object-fit:cover;display:block} :host{display:block;min-inline-size:0} .listings{list-style:none;margin:0;padding:0;display:grid;gap:var(--sm-space-4)} .item{display:grid;gap:var(--sm-space-3)} h2{margin:0;font-size:1.1rem} p{margin:0} label{display:grid;gap:var(--sm-space-2)} textarea{box-sizing:border-box;width:100%;padding:var(--sm-space-3);font:inherit;color:var(--sm-text);background:var(--sm-surface);border:1px solid var(--sm-border);border-radius:var(--sm-radius-control);resize:vertical} .actions{display:flex;flex-wrap:wrap;gap:var(--sm-space-3);margin-top:var(--sm-space-3)} .field{display:grid;gap:var(--sm-space-2);max-inline-size:20rem}`,
+  styles: `.filters,.search{display:flex;flex-wrap:wrap;gap:var(--sm-space-4);align-items:end} .field input,.field select{padding:var(--sm-space-3);font:inherit;border:1px solid var(--sm-border);border-radius:var(--sm-radius-control)} .facts{display:flex;flex-wrap:wrap;gap:var(--sm-space-2) var(--sm-space-5);margin:var(--sm-space-2) 0 0} .facts div{display:flex;gap:var(--sm-space-2)} .facts dt{font-weight:600} .facts dd{margin:0} .description{margin-top:var(--sm-space-2);white-space:pre-line;line-height:1.5} .media{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:var(--sm-space-4)} .photo{margin:0;min-block-size:220px;display:grid;place-items:center;border:1px solid var(--sm-border);border-radius:12px;overflow:hidden;background:var(--sm-surface)} .photo img{inline-size:100%;block-size:220px;object-fit:cover;display:block} :host{display:block;min-inline-size:0} .listings{list-style:none;margin:0;padding:0;display:grid;gap:var(--sm-space-4)} .item{display:grid;gap:var(--sm-space-3)} h2{margin:0;font-size:1.1rem} p{margin:0} label{display:grid;gap:var(--sm-space-2)} textarea{box-sizing:border-box;width:100%;padding:var(--sm-space-3);font:inherit;color:var(--sm-text);background:var(--sm-surface);border:1px solid var(--sm-border);border-radius:var(--sm-radius-control);resize:vertical} .actions{display:flex;flex-wrap:wrap;gap:var(--sm-space-3);margin-top:var(--sm-space-3)} .field{display:grid;gap:var(--sm-space-2);max-inline-size:20rem}`,
 })
 export class AdminListings {
   private readonly auth = inject(AuthService);
@@ -145,13 +161,16 @@ export class AdminListings {
   private confirmation?: Confirmation;
 
   protected readonly state = signal<State>({ kind: 'unavailable' });
-  protected readonly status = signal<AdminListingStatus>(DEFAULT_LISTING_QUERY.status ?? 'PendingReview');
+  protected readonly status = signal<AdminListingStatus | undefined>(DEFAULT_LISTING_QUERY.status ?? 'PendingReview');
   protected readonly selected = signal<AdminListing | null>(null);
   protected readonly pending = signal(false);
   protected readonly outcome = signal('');
   protected readonly dialogTitle = signal('Confirm listing review');
   protected readonly destructive = signal(false);
   protected reason = '';
+  protected searchText = '';
+  private search = '';
+  private page = 1;
 
   constructor() {
     this.destroy.onDestroy(() => {
@@ -180,7 +199,7 @@ export class AdminListings {
 
     this.state.set({ kind: 'loading' });
     this.read = this.injector.get(AdminListingsService)
-      .getListings({ ...DEFAULT_LISTING_QUERY, status: this.status() })
+      .getListings({ ...DEFAULT_LISTING_QUERY, status: this.status(), page: this.page, ...(this.search ? { search: this.search } : {}) })
       .pipe(takeUntilDestroyed(this.destroy))
       .subscribe({
         next: page => { if (this.auth.currentState() === session) this.state.set({ kind: 'ready', page }); },
@@ -188,12 +207,34 @@ export class AdminListings {
       });
   }
 
-  protected setStatus(value: AdminListingStatus): void {
-    if (!this.pending()) this.status.set(value);
+  protected setStatus(value: AdminListingStatus | ''): void {
+    if (this.pending()) return;
+    this.page = 1;
+    this.status.set(value || undefined);
+  }
+
+  protected runSearch(): void {
+    this.search = this.searchText.trim();
+    this.page = 1;
+    this.load();
+  }
+
+  protected goTo(page: number): void {
+    this.page = page;
+    this.load();
+  }
+
+  /** A listing was edited, published, unpublished, deleted or restored. */
+  protected managed(message: string): void {
+    this.outcome.set(message);
+    // The last row of a page may have just left this list.
+    const s = this.state();
+    if (s.kind === 'ready' && s.page.items.length === 1 && this.page > 1) this.page--;
+    this.load();
   }
 
   protected statusLabel(value: string): string {
-    return value === 'PendingReview' ? 'Pending review' : value === 'ChangesRequested' ? 'Changes requested' : value;
+    return value === 'PendingReview' ? 'Pending review' : value === 'ChangesRequested' ? 'Changes requested' : value === 'Archived' ? 'Deleted' : value;
   }
 
   protected reviewable(item: AdminListing): boolean {
