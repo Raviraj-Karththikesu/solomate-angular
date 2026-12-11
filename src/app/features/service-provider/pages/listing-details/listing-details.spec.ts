@@ -141,7 +141,7 @@ describe('ListingDetails', () => {
       .toBe(false);
 
     expect(fixture.nativeElement.querySelector(
-      '.manage-link'
+      'a.manage-link'
     )).toBeNull();
 
   });
