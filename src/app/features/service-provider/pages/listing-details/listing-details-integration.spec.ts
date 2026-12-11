@@ -252,7 +252,7 @@ describe('Listing Details API integration', () => {
 
     expect(component.canEdit()).toBe(false);
 
-    expect(harness.routeNativeElement?.querySelector('.manage-link'))
+    expect(harness.routeNativeElement?.querySelector('a.manage-link'))
       .toBeNull();
 
   });

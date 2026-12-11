@@ -4,6 +4,7 @@ import { PasswordToggle } from '../../shared/directives/password-toggle';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ROLES } from '../../core/models/auth.models';
 import { AuthService } from '../../core/services/auth.service';
+import { VerifyEmailPanel } from './verify-email-panel';
 
 type Portal = typeof ROLES.administrator | typeof ROLES.provider;
 
@@ -27,7 +28,7 @@ export const HOME_BY_ROLE = {
 
 @Component({
   selector: 'sm-login-page',
-  imports: [FormsModule, RouterLink, PasswordToggle],
+  imports: [FormsModule, RouterLink, PasswordToggle, VerifyEmailPanel],
   template: `
     <main class="login sm-theme">
       <section class="panel" aria-labelledby="login-heading">
@@ -84,6 +85,9 @@ export const HOME_BY_ROLE = {
             {{ busy() ? 'Signing in…' : 'Sign in' }}
           </button>
         </form>
+        @if (unverifiedEmail(); as address) {
+          <sm-verify-email-panel [email]="address" (verified)="submit()" />
+        }
         @if (portalRole === 'SERVICE_PROVIDER') {
           <p class="switch">
             New to SoloMate?
@@ -160,6 +164,8 @@ export class LoginPage {
   password = '';
   readonly busy = signal(false);
   readonly error = signal<string | null>(null);
+  /** The address that signed in correctly but still has to verify its email. */
+  readonly unverifiedEmail = signal<string | null>(null);
 
   constructor() {
     const state = this.#auth.currentState();
@@ -177,6 +183,7 @@ export class LoginPage {
     }
     this.busy.set(true);
     this.error.set(null);
+    this.unverifiedEmail.set(null);
     try {
       const result = await this.#auth.login({ email, password: this.password });
       if (result.ok) {
@@ -193,6 +200,10 @@ export class LoginPage {
           }
           await this.#router.navigateByUrl(HOME_BY_ROLE[state.user.role]);
         }
+        return;
+      }
+      if (result.reason === 'request-failed' && result.error.code === 'VerificationRequired') {
+        this.unverifiedEmail.set(email);
         return;
       }
       this.error.set(this.#message(result));

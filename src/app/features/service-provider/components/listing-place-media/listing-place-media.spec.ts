@@ -176,7 +176,7 @@ describe('ListingPlaceMedia', () => {
       .flush({ success: true, data: { ...listing, version: 'AAAAAAAAAAI=' } });
     fixture.detectChanges();
 
-    expect(el.textContent).toContain('Image uploaded');
+    expect(el.textContent).toContain('Photo uploaded');
     expect(el.querySelector('figure.preview')).toBeNull();
   });
 

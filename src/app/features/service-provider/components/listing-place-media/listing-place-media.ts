@@ -49,6 +49,9 @@ export interface PlaceMediaListing {
 export class ListingPlaceMedia implements OnInit {
   readonly listing = input.required<PlaceMediaListing>();
 
+  /** The listing's status; a place can only be changed on a draft. */
+  readonly status = input<string>('Draft');
+
   /** The listing as the server holds it after a change. */
   readonly changed = output<ProviderListing>();
 
@@ -249,6 +252,7 @@ export class ListingPlaceMedia implements OnInit {
 
     this.uploading.set(true);
     this.mediaMessage.set(null);
+    const wasPublished = this.status() === 'Published';
 
     this.service
       .upload(listing.listingId, file, listing.version)
@@ -257,7 +261,11 @@ export class ListingPlaceMedia implements OnInit {
         next: () => {
           this.uploading.set(false);
           this.mediaError.set(false);
-          this.mediaMessage.set('Image uploaded.');
+          this.mediaMessage.set(
+            wasPublished
+              ? 'Photo uploaded and sent to the administrator. Travelers see the service again once it is approved.'
+              : 'Photo uploaded.'
+          );
           this.clearPending();
           this.loadMedia();
           this.refreshListing();

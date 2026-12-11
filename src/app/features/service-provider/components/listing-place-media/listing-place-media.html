@@ -1,11 +1,13 @@
 <div class="place-media" id="listing-place-media">
 
-  <h3>Place and image</h3>
+  <h3>Location and photos</h3>
 
   <p class="hint">
-    Link this listing to a place travelers can find in Trip Planning, and add
-    an image. Both are optional until you submit for review.
+    Pin your exact location and add photos. Travelers see both in the app.
+    JPG, PNG or WebP, up to 5 MB each.
   </p>
+
+  @if (status() === 'Draft') {
 
   <div class="field">
 
@@ -66,6 +68,8 @@
 
   </div>
 
+  }
+
   <div class="field">
 
     <span class="label" id="listing-map-label">Map location</span>
@@ -101,7 +105,16 @@
 
   <div class="field">
 
-    <label for="listing-image">Image</label>
+    <label for="listing-image">Photos</label>
+
+    @if (status() === 'Published') {
+
+      <p class="hint" id="published-photo-note">
+        A new photo needs administrator approval. Until then, travelers cannot
+        see this service.
+      </p>
+
+    }
 
     <input id="listing-image"
            type="file"
@@ -127,7 +140,7 @@
                 [disabled]="uploading()"
                 (click)="upload()">
 
-          {{ uploading() ? 'Uploading...' : (mediaError() ? 'Retry upload' : 'Upload image') }}
+          {{ uploading() ? 'Uploading...' : (mediaError() ? 'Retry upload' : 'Upload photo') }}
 
         </button>
 
@@ -189,7 +202,7 @@
 
     } @else {
 
-      <p class="hint">No image uploaded yet.</p>
+      <p class="hint">No photo uploaded yet.</p>
 
     }
 

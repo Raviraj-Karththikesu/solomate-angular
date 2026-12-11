@@ -296,6 +296,19 @@ export class ListingDetails {
     this.canEdit() ? this.ownedListing() : null
   );
 
+  /** Photos and the map pin stay editable after publishing; the rest of the listing does not. */
+  readonly mediaListing = computed(() => {
+    const listing = this.ownedListing();
+
+    return listing &&
+      this.displayProfile()?.status === 'Approved' &&
+      ['Draft', 'PendingReview', 'Published', 'ChangesRequested', 'Unpublished']
+        .includes(listing.status) &&
+      validRecordVersion(listing.version)
+        ? listing
+        : null;
+  });
+
   readonly statusLabels: Record<ListingStatus, string> = {
     Draft: 'Draft',
     PendingReview: 'Pending review',
