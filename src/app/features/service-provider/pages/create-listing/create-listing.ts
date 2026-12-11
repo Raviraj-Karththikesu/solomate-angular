@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 
 import { RouterLink } from '@angular/router';
+import { ListingPlaceMedia } from '../../components/listing-place-media/listing-place-media';
 import { forkJoin, Subscription } from 'rxjs';
 
 import { API_CONFIG } from '../../../../core/config/api.config';
@@ -130,7 +131,7 @@ function activeProvider(session: AuthState | undefined): boolean {
 @Component({
   selector: 'app-create-listing',
   standalone: true,
-  imports: [RouterLink, ProviderBanner],
+  imports: [RouterLink, ProviderBanner, ListingPlaceMedia],
   templateUrl: './create-listing.html',
   styleUrl: './create-listing.scss'
 })
@@ -481,6 +482,13 @@ export class CreateListing {
       this.saveView.set({ kind: 'idle' });
     }
 
+  }
+
+  /** The place or photos changed: keep the newer listing version for the next change. */
+  onPlaceMediaChanged(updated: ProviderListing): void {
+    if (this.saveView().kind === 'saved') {
+      this.saveView.set({ kind: 'saved', listing: updated });
+    }
   }
 
   saveDraft(): void {

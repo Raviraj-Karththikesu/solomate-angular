@@ -208,6 +208,14 @@ describe('Create Listing draft UI integration', () => {
   });
 
   afterEach(() => {
+    // A saved draft opens "Add the location and photos", which loads the
+    // places to choose from and the draft's photos.
+    for (const request of http().match(r =>
+      r.method === 'GET' &&
+      (r.url.endsWith('/provider/places') || r.url.endsWith('/media'))
+    )) {
+      request.flush([]);
+    }
     http().verify();
   });
 
@@ -339,6 +347,13 @@ describe('Create Listing draft UI integration', () => {
     expect(fixture.nativeElement.querySelector(
       'button[type="submit"]'
     )).toBeNull();
+
+    // The saved draft offers its location and photos straight away.
+    expect(fixture.nativeElement.querySelector(
+      '.place-media-step app-listing-place-media'
+    )).not.toBeNull();
+    expect(fixture.nativeElement.textContent)
+      .toContain('Add the location and photos');
 
   });
 
